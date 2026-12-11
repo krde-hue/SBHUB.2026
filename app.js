@@ -1353,4 +1353,3 @@ window.addEventListener('click', function(e) {
     document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('show'));
   }
 });
-```[cite: 1]
