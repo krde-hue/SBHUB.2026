@@ -1325,6 +1325,12 @@ function initDashboardApp() {
   setInterval(fetchLiveGames, 60 * 1000);
 
   listenToLiveDutyRoster();
+  setInterval(() => {
+    if (lastRosterSnapshotData !== null) {
+      renderLiveDutyWidget(lastRosterSnapshotData);
+    }
+  }, 60 * 1000);
+
   calculateActiveTraders();
   fetchManilaWeather();
   setInterval(fetchManilaWeather, 15 * 60 * 1000);
@@ -1336,8 +1342,15 @@ if (document.readyState === 'loading') {
   initDashboardApp();
 }
 
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && lastRosterSnapshotData !== null) {
+    renderLiveDutyWidget(lastRosterSnapshotData);
+  }
+});
+
 window.addEventListener('click', function(e) {
   if (!e.target.closest('.dropdown-container')) {
     document.querySelectorAll('.dropdown-menu').forEach(m => m.classList.remove('show'));
   }
 });
+```[cite: 1]
