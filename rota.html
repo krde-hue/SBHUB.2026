@@ -420,6 +420,7 @@
         .shift-bg-rd          { background-color: #334155 !important; color: #94a3b8 !important; border: 1px solid #475569 !important; font-weight: 700; }
         .shift-bg-vl          { background: linear-gradient(135deg, #ca8a04, #a16207) !important; color: #ffffff !important; border: 1px solid #facc15 !important; font-weight: 800; }
         .shift-bg-sl          { background: linear-gradient(135deg, #7e22ce, #6b21a8) !important; color: #ffffff !important; border: 1px solid #c084fc !important; font-weight: 800; }
+        .shift-bg-lwop        { background-color: #1e3a8a !important; color: #ffffff !important; border: 1px solid #3b82f6 !important; font-weight: 800; }
         .shift-bg-6-15        { background-color: #475569 !important; color: #ffffff !important; border: 1px solid #64748b !important; font-weight: 700; }
         .shift-bg-7-16        { background-color: #f97316 !important; color: #0f172a !important; border: 1px solid #fb923c !important; font-weight: 800; }
         .shift-bg-9-18        { background-color: #059669 !important; color: #ffffff !important; border: 1px solid #10b981 !important; font-weight: 800; }
@@ -435,6 +436,7 @@
         [data-theme="light"] .shift-bg-rd { background-color: #f1f5f9 !important; color: #64748b !important; border: 1px solid #cbd5e1 !important; font-weight: 700; }
         [data-theme="light"] .shift-bg-vl { background: #fef08a !important; color: #854d0e !important; border: 1px solid #fde047 !important; font-weight: 800; }
         [data-theme="light"] .shift-bg-sl { background: #f3e8ff !important; color: #6b21a8 !important; border: 1px solid #d8b4fe !important; font-weight: 800; }
+        [data-theme="light"] .shift-bg-lwop { background-color: #1e3a8a !important; color: #ffffff !important; border: 1px solid #1d4ed8 !important; font-weight: 800; }
         [data-theme="light"] .shift-bg-6-15 { background-color: #e2e8f0 !important; color: #334155 !important; border: 1px solid #cbd5e1 !important; }
         [data-theme="light"] .shift-bg-7-16 { background-color: #ffedd5 !important; color: #9a3412 !important; border: 1px solid #fed7aa !important; }
         [data-theme="light"] .shift-bg-9-18 { background-color: #d1fae5 !important; color: #065f46 !important; border: 1px solid #a7f3d0 !important; }
@@ -917,6 +919,7 @@
             { text: "Adjusted", bgClass: "shift-bg-adjusted", itemClass: "shift-bg-adjusted", start: null, end: null },
             { text: "VL", bgClass: "shift-bg-vl", itemClass: "shift-bg-vl", start: null, end: null },
             { text: "SL", bgClass: "shift-bg-sl", itemClass: "shift-bg-sl", start: null, end: null },
+            { text: "LWOP", bgClass: "shift-bg-lwop", itemClass: "shift-bg-lwop", start: null, end: null },
             { text: "6:00 - 15:00", bgClass: "shift-bg-6-15", itemClass: "shift-bg-6-15", start: 6, end: 15 },
             { text: "6:00 - 15:00 (WFH)", bgClass: "shift-bg-6-15-wfh", itemClass: "shift-bg-6-15-wfh", start: 6, end: 15 },
             { text: "7:00 - 16:00", bgClass: "shift-bg-7-16", itemClass: "shift-bg-7-16", start: 7, end: 16 },
@@ -1472,7 +1475,7 @@
         }
 
         function formatShiftForTimezone(shiftText) {
-            if (!shiftText || ["RD", "VL", "SL"].includes(shiftText)) return shiftText;
+            if (!shiftText || ["RD", "VL", "SL", "LWOP"].includes(shiftText)) return shiftText;
             if (shiftText === "Adjusted") return "Adjusted";
 
             const baseShift = shiftList.find(s => s.text === shiftText);
@@ -1521,7 +1524,7 @@
             if (!isMobileViewActive) return formattedText === "" ? "--" : formattedText;
             if (formattedText === "") return "--";
             
-            if (["RD", "VL", "SL"].includes(formattedText)) return formattedText;
+            if (["RD", "VL", "SL", "LWOP"].includes(formattedText)) return formattedText;
             if (formattedText.startsWith("Adjusted") || formattedText === "Adjusted") return "Adj";
             
             let isWfh = formattedText.includes("WFH");
