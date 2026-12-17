@@ -10,6 +10,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -27,7 +28,7 @@
             --accent-glow: rgba(56, 189, 248, 0.25);
             --card-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
             --table-header-bg: rgba(15, 23, 42, 0.85);
-            --week-divider: #38bdf8;
+            --week-divider: #000000;
             --chart-box-bg: rgba(15, 23, 42, 0.4);
             --chart-box-border: rgba(255, 255, 255, 0.12);
             --dropdown-bg: rgba(15, 23, 42, 0.98);
@@ -50,7 +51,7 @@
             --accent-glow: rgba(2, 132, 199, 0.15);
             --card-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
             --table-header-bg: #e2e8f0;
-            --week-divider: #0284c7;
+            --week-divider: #000000;
             --chart-box-bg: rgba(255, 255, 255, 0.9);
             --chart-box-border: rgba(203, 213, 225, 0.8);
             --dropdown-bg: #ffffff;
@@ -169,6 +170,13 @@
         .btn-mobile-toggle { background: linear-gradient(135deg, #a78bfa 0%, #7c3aed 100%); color: #ffffff; }
         .btn-leave-req { background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%); color: #ffffff; font-weight: 800; box-shadow: 0 0 12px var(--accent-glow); }
         .btn-danger { background: linear-gradient(135deg, #f87171 0%, #dc2626 100%); color: #ffffff; }
+        .btn-upload-draft {
+            background: linear-gradient(135deg, #06b6d4 0%, #2563eb 100%);
+            color: #ffffff;
+            font-weight: 800;
+            box-shadow: 0 0 16px rgba(6, 182, 212, 0.45);
+            margin-left: auto;
+        }
 
         .viewer-badge {
             background: var(--glass-bg);
@@ -205,12 +213,12 @@
         }
 
         .controls {
-            margin-bottom: 22px;
+            margin-bottom: 18px;
             background: var(--glass-bg);
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            padding: 16px;
-            border-radius: 16px;
+            padding: 14px 16px;
+            border-radius: 14px;
             display: flex;
             gap: 12px;
             align-items: center;
@@ -239,104 +247,198 @@
 
         .main-layout { display: flex; flex-direction: column; gap: 28px; width: 100%; position: relative; z-index: 1; }
 
+        /* =========================================================
+           EXCEL-STYLE SPREADSHEET CALENDAR DESIGN
+           ========================================================= */
         .table-container { 
             overflow-x: auto; 
             width: 100%; 
-            background: var(--glass-card);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
+            background: #ffffff;
+            border: 2px solid #1f2937;
+            border-radius: 4px;
             box-shadow: var(--card-shadow);
             scroll-behavior: smooth;
             -webkit-overflow-scrolling: touch;
         }
 
-        table { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; }
+        #standardTableContainer table {
+            border-collapse: collapse;
+            border-spacing: 0;
+            width: max-content;
+            min-width: 100%;
+            font-family: 'Calibri', 'Segoe UI', Arial, sans-serif;
+            background-color: #ffffff;
+        }
 
-        th, td {
-            border-right: 1px solid var(--glass-border);
-            border-bottom: 1px solid var(--glass-border);
-            padding: 8px 6px;
+        #standardTableContainer th,
+        #standardTableContainer td {
+            border: 1px solid #3f3f46;
+            padding: 0;
             text-align: center;
-            font-size: 12px;
+            font-size: 11px;
             position: relative;
-            min-width: 102px;
+            min-width: 86px;
+            height: 32px;
+            vertical-align: middle;
         }
 
-        th {
-            background-color: var(--table-header-bg);
-            color: var(--text-main);
+        .wfh-home-icon {
+            font-size: 9.5px;
+            margin-left: 4px;
+            opacity: 0.95;
+            flex-shrink: 0;
+        }
+
+        /* Excel Top Header Row (Day Numbers) */
+        #standardTableContainer thead tr.excel-day-num-row th {
+            background-color: #262626;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 12px;
+            padding: 5px 4px;
+            height: 26px;
+            border-color: #404040;
+        }
+
+        /* Excel Second Header Row (Weekdays) */
+        #standardTableContainer thead tr.excel-weekday-row th {
+            background-color: #595959;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 11px;
+            padding: 4px 4px;
+            height: 23px;
+            border-color: #404040;
+            border-bottom: 2px solid #000000;
+        }
+
+        /* PH Holiday Header Cell Highlight */
+        #standardTableContainer thead tr.excel-day-num-row th.holiday-header {
+            background-color: #7f1d1d !important;
+            color: #fef2f2 !important;
+        }
+        #standardTableContainer thead tr.excel-day-num-row th.holiday-header-major {
+            background-color: #0e6280 !important;
+            color: #ffffff !important;
+        }
+
+        /* Top-left Month & Year corner cell */
+        #standardTableContainer th.person-col {
+            position: sticky;
+            left: 0;
+            z-index: 30;
+            min-width: 148px;
+            width: 148px;
+            background-color: #262626 !important;
+            color: #ffffff !important;
+            border-right: 2px solid #000000;
+            border-bottom: 2px solid #000000;
+            text-align: left;
+            padding: 6px 10px;
+            font-size: 14px;
             font-weight: 800;
-            padding: 10px 6px;
+            letter-spacing: 0.2px;
+            vertical-align: middle;
         }
 
-        .today-header-box {
-            background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
-            color: #0f172a !important;
-            border-radius: 8px;
-            padding: 5px 10px;
-            box-shadow: 0 0 16px rgba(250, 204, 21, 0.6);
-            font-weight: 900;
-            display: inline-block;
-            width: 100%;
-        }
-
-        [data-theme="light"] .today-header-box {
-            background: linear-gradient(135deg, #fef08a 0%, #fde047 100%) !important;
-            color: #713f12 !important;
-            box-shadow: 0 0 12px rgba(234, 179, 8, 0.35);
-        }
-
-        .today-cell {
-            background-color: rgba(250, 204, 21, 0.12) !important;
-            border-left: 2px solid rgba(250, 204, 21, 0.5) !important;
-            border-right: 2px solid rgba(250, 204, 21, 0.5) !important;
-        }
-
-        [data-theme="light"] .today-cell {
-            background-color: rgba(254, 240, 138, 0.35) !important;
-            border-left: 2px solid rgba(234, 179, 8, 0.6) !important;
-            border-right: 2px solid rgba(234, 179, 8, 0.6) !important;
-        }
-
-        th.person-col, td.person-col {
+        /* Sticky Person Name Column (Excel soft pastel rows) */
+        #standardTableContainer td.person-col {
             position: sticky;
             left: 0;
             z-index: 25;
-            min-width: 145px;
-            width: 145px;
-            border-right: 2px solid var(--glass-border);
+            min-width: 148px;
+            width: 148px;
+            border-right: 2px solid #000000;
             text-align: left;
-            padding: 10px 12px;
+            padding: 4px 8px;
+            color: #111827;
+            font-weight: 700;
+            background-color: #ffffff;
         }
-        th.person-col { background-color: var(--sticky-header-bg); }
-        td.person-col { background-color: var(--sticky-col-bg); backdrop-filter: blur(16px); }
 
-        .week-divider { border-right: 3px solid var(--week-divider) !important; }
+        #standardTableContainer tr.person-tint-0 td.person-col { background-color: #fce4ec; }
+        #standardTableContainer tr.person-tint-1 td.person-col { background-color: #cdeeff; }
+        #standardTableContainer tr.person-tint-2 td.person-col { background-color: #d6dcff; }
+        #standardTableContainer tr.person-tint-3 td.person-col { background-color: #e6f6ec; }
+        #standardTableContainer tr.person-tint-4 td.person-col { background-color: #ffffff; }
+        #standardTableContainer tr.person-tint-5 td.person-col { background-color: #fff3db; }
 
-        .bulk-set-container { margin-top: 4px; display: flex; flex-direction: column; gap: 2px; }
-        .bulk-select { font-size: 10px !important; padding: 3px 6px !important; width: 100%; border-radius: 6px; }
+        /* Today's Date Highlight (Excel Gold Header + Crisp Column Frame) */
+        #standardTableContainer thead th.today-header-cell {
+            background-color: #facc15 !important;
+            color: #000000 !important;
+            font-weight: 900 !important;
+            border-left: 2px solid #b45309 !important;
+            border-right: 2px solid #b45309 !important;
+        }
+        #standardTableContainer thead tr.excel-day-num-row th.today-header-cell {
+            border-top: 2px solid #b45309 !important;
+        }
 
-        .custom-dropdown { position: relative; user-select: none; }
+        #standardTableContainer td.today-cell {
+            border-left: 2px solid #facc15 !important;
+            border-right: 2px solid #facc15 !important;
+            box-shadow: inset 0 0 0 1.5px rgba(250, 204, 21, 0.9);
+        }
 
-        .custom-dropdown-btn {
+        /* Week Divider (crisp black border after Sunday like Excel) */
+        #standardTableContainer .week-divider {
+            border-right: 2.5px solid #000000 !important;
+        }
+
+        /* Compact Bulk Set inside Person Cell */
+        .bulk-set-container { margin-top: 3px; display: flex; flex-direction: column; gap: 2px; }
+        .bulk-select {
+            font-size: 9.5px !important;
+            padding: 1px 4px !important;
             width: 100%;
-            padding: 7px 5px;
-            border-radius: 8px;
-            font-weight: 800;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.85) !important;
+            color: #111827 !important;
+            border: 1px solid #9ca3af !important;
+            font-weight: 700;
+            height: 20px;
+        }
+
+        .custom-dropdown {
+            position: relative;
+            user-select: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Full-Bleed Excel Cell Button */
+        #standardTableContainer .custom-dropdown-btn {
+            width: 100%;
+            height: 100%;
+            min-height: 32px;
+            padding: 3px 4px;
+            border-radius: 0;
+            font-weight: 700;
             text-align: center;
             cursor: pointer;
-            font-size: 11px;
+            font-size: 10.5px;
+            line-height: 1.15;
             display: flex;
             align-items: center;
             justify-content: center;
             white-space: nowrap;
-            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-            transition: transform 0.1s ease, filter 0.15s ease;
+            box-shadow: none;
+            border: none !important;
+            background-color: #ffffff;
+            color: #6b7280;
+            transition: filter 0.1s ease;
+            position: relative;
         }
-        .custom-dropdown-btn:hover { filter: brightness(1.15); transform: scale(1.02); }
 
+        #standardTableContainer .custom-dropdown-btn:hover {
+            filter: brightness(1.08);
+            outline: 2px solid #0f172a;
+            outline-offset: -2px;
+            z-index: 5;
+        }
+
+        /* Dropdown Menus */
         .custom-dropdown-menu {
             display: none;
             position: fixed;
@@ -379,10 +481,10 @@
         /* 2-COLUMN SHIFT MENU (NO SCROLL BAR) */
         .shift-dropdown-grid.show {
             display: grid !important;
-            grid-template-columns: repeat(2, minmax(125px, 1fr));
+            grid-template-columns: repeat(2, minmax(128px, 1fr));
             gap: 5px;
             width: max-content;
-            max-width: 310px;
+            max-width: 320px;
             max-height: none !important;
             overflow-y: visible !important;
         }
@@ -395,6 +497,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            position: relative;
         }
 
         .shift-dropdown-grid .custom-dropdown-item:first-child {
@@ -415,40 +518,280 @@
             margin-bottom: 3px;
             transition: filter 0.15s ease;
         }
-        .custom-dropdown-item:hover { filter: brightness(1.15); }
+        .custom-dropdown-item:hover { filter: brightness(1.12); }
 
+        /* =========================================================
+           ORIGINAL SHIFT COLOR PALETTE (PRESERVED) + LWOP
+           ========================================================= */
         .shift-bg-rd          { background-color: #334155 !important; color: #94a3b8 !important; border: 1px solid #475569 !important; font-weight: 700; }
         .shift-bg-vl          { background: linear-gradient(135deg, #ca8a04, #a16207) !important; color: #ffffff !important; border: 1px solid #facc15 !important; font-weight: 800; }
         .shift-bg-sl          { background: linear-gradient(135deg, #7e22ce, #6b21a8) !important; color: #ffffff !important; border: 1px solid #c084fc !important; font-weight: 800; }
-        .shift-bg-lwop        { background-color: #1e3a8a !important; color: #ffffff !important; border: 1px solid #3b82f6 !important; font-weight: 800; }
+        .shift-bg-lwop        { background-color: #1e3a8a !important; color: #ffffff !important; border: 1px solid #60a5fa !important; font-weight: 800; }
         .shift-bg-6-15        { background-color: #475569 !important; color: #ffffff !important; border: 1px solid #64748b !important; font-weight: 700; }
         .shift-bg-7-16        { background-color: #f97316 !important; color: #0f172a !important; border: 1px solid #fb923c !important; font-weight: 800; }
         .shift-bg-9-18        { background-color: #059669 !important; color: #ffffff !important; border: 1px solid #10b981 !important; font-weight: 800; }
         .shift-bg-12-21       { background-color: #db2777 !important; color: #ffffff !important; border: 1px solid #f472b6 !important; font-weight: 800; }
         .shift-bg-15-0        { background-color: #e11d48 !important; color: #ffffff !important; border: 1px solid #fda4af !important; font-weight: 800; }
         .shift-bg-6-15-wfh    { background-color: #1e293b !important; color: #38bdf8 !important; border: 1.5px solid #38bdf8 !important; font-weight: 800; }
-        .shift-bg-7-16-wfh    { background-color: #c2410c !important; color: #ffffff !important; border: 1px solid #fdba74; font-weight: 800; }
-        .shift-bg-9-18-wfh    { background-color: #047857 !important; color: #ffffff !important; border: 1px solid #6ee7b7; font-weight: 800; }
-        .shift-bg-12-21-wfh   { background-color: #9d174d !important; color: #ffffff !important; border: 1px solid #f472b6; font-weight: 800; }
-        .shift-bg-15-0-wfh    { background-color: #881337 !important; color: #ffffff !important; border: 1px solid #fecdd3; font-weight: 800; }
-        .shift-bg-adjusted    { background-color: #b45309 !important; color: #ffffff !important; border: 1px solid #fde047; font-weight: 800; }
+        .shift-bg-7-16-wfh    { background-color: #c2410c !important; color: #ffffff !important; border: 1px solid #fdba74 !important; font-weight: 800; }
+        .shift-bg-9-18-wfh    { background-color: #047857 !important; color: #ffffff !important; border: 1px solid #6ee7b7 !important; font-weight: 800; }
+        .shift-bg-12-21-wfh   { background-color: #9d174d !important; color: #ffffff !important; border: 1px solid #f472b6 !important; font-weight: 800; }
+        .shift-bg-15-0-wfh    { background-color: #881337 !important; color: #ffffff !important; border: 1px solid #fecdd3 !important; font-weight: 800; }
+        .shift-bg-adjusted    { background-color: #b45309 !important; color: #ffffff !important; border: 1px solid #fde047 !important; font-weight: 800; }
 
-        [data-theme="light"] .shift-bg-rd { background-color: #f1f5f9 !important; color: #64748b !important; border: 1px solid #cbd5e1 !important; font-weight: 700; }
-        [data-theme="light"] .shift-bg-vl { background: #fef08a !important; color: #854d0e !important; border: 1px solid #fde047 !important; font-weight: 800; }
-        [data-theme="light"] .shift-bg-sl { background: #f3e8ff !important; color: #6b21a8 !important; border: 1px solid #d8b4fe !important; font-weight: 800; }
-        [data-theme="light"] .shift-bg-lwop { background-color: #1e3a8a !important; color: #ffffff !important; border: 1px solid #1d4ed8 !important; font-weight: 800; }
-        [data-theme="light"] .shift-bg-6-15 { background-color: #e2e8f0 !important; color: #334155 !important; border: 1px solid #cbd5e1 !important; }
-        [data-theme="light"] .shift-bg-7-16 { background-color: #ffedd5 !important; color: #9a3412 !important; border: 1px solid #fed7aa !important; }
-        [data-theme="light"] .shift-bg-9-18 { background-color: #d1fae5 !important; color: #065f46 !important; border: 1px solid #a7f3d0 !important; }
-        [data-theme="light"] .shift-bg-12-21 { background-color: #fce7f3 !important; color: #9d174d !important; border: 1px solid #fbcfe8 !important; }
-        [data-theme="light"] .shift-bg-15-0 { background-color: #ffe4e6 !important; color: #9f1239 !important; border: 1px solid #fecdd3 !important; }
-        [data-theme="light"] .shift-bg-6-15-wfh { background-color: #e0f2fe !important; color: #0369a1 !important; border: 1.5px solid #38bdf8 !important; }
-        [data-theme="light"] .shift-bg-7-16-wfh { background-color: #ffedd5 !important; color: #c2410c !important; border: 1.5px solid #f97316 !important; }
-        [data-theme="light"] .shift-bg-9-18-wfh { background-color: #d1fae5 !important; color: #047857 !important; border: 1.5px solid #10b981 !important; }
+        [data-theme="light"] .shift-bg-rd        { background-color: #f1f5f9 !important; color: #64748b !important; border: 1px solid #cbd5e1 !important; font-weight: 700; }
+        [data-theme="light"] .shift-bg-vl        { background: #fef08a !important; color: #854d0e !important; border: 1px solid #fde047 !important; font-weight: 800; }
+        [data-theme="light"] .shift-bg-sl        { background: #f3e8ff !important; color: #6b21a8 !important; border: 1px solid #d8b4fe !important; font-weight: 800; }
+        [data-theme="light"] .shift-bg-lwop      { background-color: #dbeafe !important; color: #1e3a8a !important; border: 1px solid #60a5fa !important; font-weight: 800; }
+        [data-theme="light"] .shift-bg-6-15      { background-color: #e2e8f0 !important; color: #334155 !important; border: 1px solid #cbd5e1 !important; }
+        [data-theme="light"] .shift-bg-7-16      { background-color: #ffedd5 !important; color: #9a3412 !important; border: 1px solid #fed7aa !important; }
+        [data-theme="light"] .shift-bg-9-18      { background-color: #d1fae5 !important; color: #065f46 !important; border: 1px solid #a7f3d0 !important; }
+        [data-theme="light"] .shift-bg-12-21     { background-color: #fce7f3 !important; color: #9d174d !important; border: 1px solid #fbcfe8 !important; }
+        [data-theme="light"] .shift-bg-15-0      { background-color: #ffe4e6 !important; color: #9f1239 !important; border: 1px solid #fecdd3 !important; }
+        [data-theme="light"] .shift-bg-6-15-wfh  { background-color: #e0f2fe !important; color: #0369a1 !important; border: 1.5px solid #38bdf8 !important; }
+        [data-theme="light"] .shift-bg-7-16-wfh  { background-color: #ffedd5 !important; color: #c2410c !important; border: 1.5px solid #f97316 !important; }
+        [data-theme="light"] .shift-bg-9-18-wfh  { background-color: #d1fae5 !important; color: #047857 !important; border: 1.5px solid #10b981 !important; }
         [data-theme="light"] .shift-bg-12-21-wfh { background-color: #fce7f3 !important; color: #be185d !important; border: 1.5px solid #db2777 !important; }
-        [data-theme="light"] .shift-bg-15-0-wfh { background-color: #ffe4e6 !important; color: #be123c !important; border: 1.5px solid #e11d48 !important; }
-        [data-theme="light"] .shift-bg-adjusted { background-color: #fef3c7 !important; color: #92400e !important; border: 1px solid #fcd34d !important; }
+        [data-theme="light"] .shift-bg-15-0-wfh  { background-color: #ffe4e6 !important; color: #be123c !important; border: 1.5px solid #e11d48 !important; }
+        [data-theme="light"] .shift-bg-adjusted  { background-color: #fef3c7 !important; color: #92400e !important; border: 1px solid #fcd34d !important; }
 
+        /* =========================================================
+           UPLOAD DRAFT SCREENSHOT MODAL
+           ========================================================= */
+        .draft-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 10, 24, 0.78);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 10000000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .draft-modal-overlay.show {
+            display: flex;
+        }
+
+        .draft-modal-card {
+            background: #0d152a;
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 860px;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 22px 24px;
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        [data-theme="light"] .draft-modal-card {
+            background: #ffffff;
+            color: #0f172a;
+            border-color: #cbd5e1;
+        }
+
+        .draft-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        [data-theme="light"] .draft-modal-header {
+            border-bottom-color: #e2e8f0;
+        }
+
+        .draft-modal-title {
+            font-size: 17px;
+            font-weight: 800;
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .draft-dropzone {
+            border: 2px dashed #0284c7;
+            background: rgba(2, 132, 199, 0.08);
+            border-radius: 14px;
+            padding: 24px 18px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .draft-dropzone:hover,
+        .draft-dropzone.dragover {
+            background: rgba(56, 189, 248, 0.16);
+            border-color: #38bdf8;
+        }
+
+        .draft-dropzone-title {
+            font-size: 15px;
+            font-weight: 800;
+            color: #38bdf8;
+            margin-bottom: 6px;
+        }
+        .draft-dropzone-sub {
+            font-size: 12px;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        .draft-preview-img-wrap {
+            display: none;
+            margin-top: 12px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: #000;
+            max-height: 190px;
+        }
+        .draft-preview-img-wrap img {
+            width: 100%;
+            max-height: 190px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .draft-options-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .draft-checkbox-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            user-select: none;
+        }
+        .draft-checkbox-label input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: #38bdf8;
+            cursor: pointer;
+        }
+
+        .draft-status-bar {
+            display: none;
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            color: #38bdf8;
+        }
+
+        /* Month Security Verification Bar */
+        .draft-month-security-box {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+        .draft-month-security-box.matched {
+            background: rgba(34, 197, 94, 0.12);
+            border: 1px solid rgba(34, 197, 94, 0.4);
+            color: #4ade80;
+        }
+        .draft-month-security-box.mismatch {
+            background: rgba(239, 68, 68, 0.14);
+            border: 1.5px solid rgba(239, 68, 68, 0.6);
+            color: #fca5a5;
+        }
+        .draft-month-security-box.unknown {
+            background: rgba(250, 204, 21, 0.12);
+            border: 1px solid rgba(250, 204, 21, 0.45);
+            color: #fde047;
+        }
+        .draft-target-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .draft-target-controls select,
+        .draft-target-controls input {
+            padding: 5px 8px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        .draft-result-section {
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 14px;
+        }
+
+        .draft-result-table-wrap {
+            overflow-x: auto;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            background: #ffffff;
+        }
+        .draft-result-table {
+            border-collapse: collapse;
+            width: max-content;
+            min-width: 100%;
+            font-size: 10.5px;
+        }
+        .draft-result-table th,
+        .draft-result-table td {
+            border: 1px solid #3f3f46;
+            padding: 4px 6px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .draft-result-table th {
+            background: #262626;
+            color: #ffffff;
+            font-weight: 700;
+        }
+        .draft-result-table td.draft-member-cell {
+            background: #f8fafc;
+            color: #0f172a;
+            font-weight: 800;
+            text-align: left;
+            position: sticky;
+            left: 0;
+            z-index: 5;
+        }
+        .draft-result-table td.draft-blank-cell {
+            background: #ffffff;
+            color: #cbd5e1;
+            font-style: italic;
+        }
+
+        .draft-modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* =========================================================
+           LOWER TRACKER TABLES & CHARTS
+           ========================================================= */
         .lower-split-container {
             display: flex;
             flex-direction: column;
@@ -526,7 +869,28 @@
             width: 100%;
         }
 
-        .leave-table { width: 100%; min-width: 100%; }
+        .leave-table {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            min-width: 100%;
+        }
+
+        .leave-table th, .leave-table td {
+            border-right: 1px solid var(--glass-border);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 8px 6px;
+            text-align: center;
+            font-size: 12px;
+            position: relative;
+        }
+
+        .leave-table th {
+            background-color: var(--table-header-bg);
+            color: var(--text-main);
+            font-weight: 800;
+            padding: 10px 6px;
+        }
 
         .badge-vl {
             background-color: #ca8a04;
@@ -575,19 +939,16 @@
         }
 
         .badge-location {
-            font-size: 9.5px;
+            font-size: 8.5px;
             font-weight: 800;
-            padding: 1px 5px;
-            border-radius: 4px;
+            padding: 1px 4px;
+            border-radius: 3px;
             text-transform: uppercase;
             margin-left: 4px;
             display: inline-block;
         }
-        .badge-location.manila { background: rgba(56, 189, 248, 0.2); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.4); }
-        .badge-location.malta { background: rgba(250, 204, 21, 0.2); color: #facc15; border: 1px solid rgba(250, 204, 21, 0.4); }
-
-        [data-theme="light"] .badge-location.manila { background: #e0f2fe; color: #0284c7; border-color: #38bdf8; }
-        [data-theme="light"] .badge-location.malta { background: #fef9c3; color: #a16207; border-color: #fde047; }
+        .badge-location.manila { background: rgba(2, 132, 199, 0.15); color: #0369a1; border: 1px solid rgba(2, 132, 199, 0.35); }
+        .badge-location.malta { background: rgba(202, 138, 4, 0.18); color: #854d0e; border: 1px solid rgba(202, 138, 4, 0.4); }
 
         .date-input-cell {
             width: 100%;
@@ -600,6 +961,32 @@
             outline: none;
             border-radius: 6px;
             font-weight: 700;
+        }
+
+        /* =========================================================
+           MOBILE / VERTICAL VIEW STYLES
+           ========================================================= */
+        #standardTableContainer.vertical-mode th.date-col-mobile,
+        #standardTableContainer.vertical-mode td.date-col-mobile {
+            position: sticky !important;
+            left: 0 !important;
+            z-index: 30 !important;
+            min-width: 52px !important;
+            width: 52px !important;
+            max-width: 52px !important;
+            border-right: 2px solid #000000 !important;
+            background-color: #262626 !important;
+            color: #ffffff !important;
+            font-weight: 700;
+        }
+        #standardTableContainer.vertical-mode td.date-col-mobile {
+            background-color: #f3f4f6 !important;
+            color: #111827 !important;
+            padding: 3px 2px;
+        }
+        #standardTableContainer.vertical-mode td.date-col-mobile.today-cell {
+            background-color: #facc15 !important;
+            color: #000000 !important;
         }
 
         @media screen and (max-width: 1024px) {
@@ -624,6 +1011,7 @@
             .controls select, .controls input {
                 width: 100%;
             }
+            .btn-upload-draft { margin-left: 0; justify-content: center; }
             #mobileViewToggleBtn { display: inline-flex !important; }
 
             .table-container {
@@ -631,32 +1019,15 @@
                 overflow-y: auto;
                 overflow-x: auto;
             }
-            .table-container th, .table-container td {
-                min-width: 48px;
-                padding: 4px 2px;
+            #standardTableContainer th, #standardTableContainer td {
+                min-width: 54px;
+                padding: 0;
             }
-            .table-container th {
+            #standardTableContainer thead th {
                 position: sticky;
                 top: 0;
                 z-index: 40;
-                background-color: var(--sticky-header-bg);
                 font-size: 11px;
-            }
-
-            th.date-col-mobile, td.date-col-mobile {
-                position: sticky !important;
-                left: 0 !important;
-                z-index: 30 !important;
-                min-width: 44px !important;
-                width: 44px !important;
-                max-width: 44px !important;
-                border-right: 2px solid var(--accent-cyan) !important;
-                background-color: var(--sticky-col-bg) !important;
-                box-shadow: 2px 0 5px rgba(0, 0, 0, 0.25);
-            }
-            th.date-col-mobile {
-                z-index: 45 !important;
-                background-color: var(--sticky-header-bg) !important;
             }
 
             .mobile-member-name {
@@ -665,29 +1036,24 @@
                 white-space: nowrap;
                 overflow: hidden;
                 text-overflow: ellipsis;
-                max-width: 48px;
+                max-width: 54px;
                 margin: 0 auto;
+                color: #ffffff;
             }
             .badge-location {
                 font-size: 7.5px;
                 padding: 1px 3px;
-                margin-top: 3px;
+                margin-top: 2px;
                 display: inline-block;
             }
             .bulk-set-container {
                 display: none !important; 
             }
-            .custom-dropdown-btn {
-                padding: 5px 1px;
+            #standardTableContainer .custom-dropdown-btn {
+                padding: 4px 2px;
                 font-size: 9.5px;
                 min-height: 28px;
-                display: flex;
-                align-items: center;
-                justify-content: center;
                 letter-spacing: -0.3px;
-            }
-            .today-header-box {
-                padding: 4px 0 !important;
             }
 
             .leave-section { padding: 14px; }
@@ -791,14 +1157,79 @@
                 <button class="btn btn-danger" style="width: 100%; padding: 8px 10px; font-size: 11.5px; justify-content: center; border-radius: 8px; opacity: 0.9; margin-top: 2px;" onclick="removeSelectedMember()">🗑️ Delete Member</button>
             </div>
         </div>
+
+        <button id="btnUploadDraft" class="btn btn-upload-draft" onclick="openUploadDraftModal()">📤 Upload Draft</button>
+    </div>
+
+    <!-- UPLOAD ROTA DRAFT SCREENSHOT MODAL -->
+    <div id="uploadDraftModal" class="draft-modal-overlay" onclick="if(event.target === this) closeUploadDraftModal()">
+        <div class="draft-modal-card">
+            <div class="draft-modal-header">
+                <div class="draft-modal-title">📤 Upload Rota Draft Screenshot</div>
+                <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" onclick="closeUploadDraftModal()">✕ Close</button>
+            </div>
+
+            <div id="draftDropzone" class="draft-dropzone" onclick="document.getElementById('draftFileInput').click()">
+                <div class="draft-dropzone-title">📋 Press Ctrl+V / Cmd+V to Paste Screenshot</div>
+                <div class="draft-dropzone-sub">or click here / drag &amp; drop an image file (runs 100% locally, no API key needed)</div>
+                <input type="file" id="draftFileInput" accept="image/*" style="display: none;">
+                <div id="draftPreviewImgWrap" class="draft-preview-img-wrap">
+                    <img id="draftPreviewImg" alt="Uploaded Draft Preview">
+                </div>
+            </div>
+
+            <div class="draft-options-row">
+                <label class="draft-checkbox-label">
+                    <input type="checkbox" id="treatPinkAsWfh" checked>
+                    <span>Treat pink/magenta highlighted shift cells as WFH (<i class="fa-solid fa-house" style="color:#f472b6;"></i>)</span>
+                </label>
+
+                <div style="display:flex; align-items:center; gap:8px;">
+                    <label for="draftStartDay" style="font-size:12px;">Start Day #:</label>
+                    <input type="number" id="draftStartDay" value="1" min="1" max="31" style="width:66px; padding:5px 8px; font-size:12px;">
+                </div>
+            </div>
+
+            <div id="draftStatusBar" class="draft-status-bar"></div>
+
+            <div id="draftResultSection" class="draft-result-section">
+                <!-- Month & Year Security Verification Box -->
+                <div id="draftMonthSecurityBox" class="draft-month-security-box matched">
+                    <div id="draftMonthSecurityMsg">🔒 Month Verified</div>
+                    <div class="draft-target-controls">
+                        <span style="font-size:11.5px; opacity:0.9;">Save to:</span>
+                        <select id="draftTargetMonth" onchange="updateDraftMonthSecurityUI()">
+                            <option value="0">January</option><option value="1">February</option>
+                            <option value="2">March</option><option value="3">April</option>
+                            <option value="4">May</option><option value="5">June</option>
+                            <option value="6">July</option><option value="7">August</option>
+                            <option value="8">September</option><option value="9">October</option>
+                            <option value="10">November</option><option value="11">December</option>
+                        </select>
+                        <input type="number" id="draftTargetYear" value="2026" min="2020" max="2040" style="width:74px;" oninput="updateDraftMonthSecurityUI()">
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <span style="font-size:12.5px; font-weight:800; color:#4ade80;">✓ Detected Schedule Preview (blank cells will be left empty / undecided)</span>
+                    <span id="draftStatsBadge" style="font-size:11px; color:#94a3b8; font-weight:700;"></span>
+                </div>
+                <div class="draft-result-table-wrap">
+                    <table id="draftResultTable" class="draft-result-table"></table>
+                </div>
+            </div>
+
+            <div class="draft-modal-footer">
+                <button id="btnAnalyzeDraft" class="btn btn-upload-draft" style="margin-left:0;" onclick="analyzeDraftScreenshot()">🔍 Analyze Screenshot</button>
+                <button id="btnApplyDraft" class="btn btn-admin" style="display:none;" onclick="applyDraftToRota()">✅ Apply Draft to Rota</button>
+            </div>
+        </div>
     </div>
 
     <div class="main-layout">
         <div class="table-container" id="standardTableContainer">
             <table>
-                <thead>
-                    <tr id="schedule-header-row"></tr>
-                </thead>
+                <thead id="schedule-thead"></thead>
                 <tbody id="schedule-body"></tbody>
             </table>
         </div>
@@ -941,13 +1372,14 @@
         const yearInput = document.getElementById('year-input');
         const timezoneSelect = document.getElementById('timezone-select');
         const tbody = document.getElementById('schedule-body');
-        const scheduleHeaderRow = document.getElementById('schedule-header-row');
+        const scheduleThead = document.getElementById('schedule-thead');
+        const standardTableContainer = document.getElementById('standardTableContainer');
         const leaveHeaderRow = document.getElementById('leave-header-row');
         const leaveDatesBody = document.getElementById('leave-dates-body');
         const wfhTrackerBody = document.getElementById('wfh-tracker-body');
         const phHolidayListElem = document.getElementById('phHolidayList');
         const manageMemberSelect = document.getElementById('manage-member-select');
-        const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thurs", "Fri", "Sat"];
+        const weekdaysShort = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
 
         let vlChartInstance = null;
         let lateShiftChartInstance = null;
@@ -959,6 +1391,24 @@
         let isMobileViewActive = false;
         let isViewOnlyMode = true;
         const ADMIN_PASSWORD = "sb2026";
+
+        // Draft Upload State
+        let draftUploadedImage = null;
+        let parsedDraftRows = []; // [{ memberIdx, ocrName, shifts: { dayNum: shiftStr } }]
+        let detectedDraftMonth = null; // 0-11 or null
+        let detectedDraftYear = null;  // e.g. 2027 or null
+
+        function getHolidayMapForMonth(monthIdx) {
+            const holidays = phHolidaysByMonth[monthIdx] || [];
+            const map = {};
+            holidays.forEach(h => {
+                const match = h.date.match(/\d+/);
+                if (match) {
+                    map[parseInt(match[0], 10)] = h.name;
+                }
+            });
+            return map;
+        }
 
         function isMemberActiveInMonth(memberObj, year, monthIdx) {
             if (!memberObj.lastWorkingDay) return true;
@@ -1062,6 +1512,8 @@
             const btnLeaveReq = document.getElementById('btnLeaveReq');
             const mobileBtn = document.getElementById('mobileViewToggleBtn');
             const memberDropdown = document.querySelector('.team-manager-dropdown');
+            const btnUploadDraft = document.getElementById('btnUploadDraft');
+            const bulkContainers = document.querySelectorAll('.bulk-set-container');
             const bulkSelects = document.querySelectorAll('.bulk-select');
 
             if (isViewOnlyMode) {
@@ -1069,6 +1521,7 @@
                 if (btnBackToDashboard) btnBackToDashboard.style.display = 'none';
                 if (mobileBtn) mobileBtn.style.display = 'none';
                 if (memberDropdown) memberDropdown.style.display = 'none';
+                if (btnUploadDraft) btnUploadDraft.style.display = 'none';
                 if (btnLeaveReq) btnLeaveReq.href = 'leave-req.html?viewonly=true';
                 
                 if (authBtn) {
@@ -1078,11 +1531,13 @@
                 }
                 
                 bulkSelects.forEach(el => el.disabled = true);
+                bulkContainers.forEach(el => el.style.display = 'none');
             } else {
                 banner.style.display = 'none';
                 if (btnBackToDashboard) btnBackToDashboard.style.display = 'inline-flex';
                 if (mobileBtn) mobileBtn.style.display = 'inline-flex';
                 if (memberDropdown) memberDropdown.style.display = 'inline-block';
+                if (btnUploadDraft) btnUploadDraft.style.display = 'inline-flex';
                 if (btnLeaveReq) btnLeaveReq.href = 'leave-req.html';
                 
                 if (authBtn) {
@@ -1092,6 +1547,7 @@
                 }
                 
                 bulkSelects.forEach(el => el.disabled = false);
+                bulkContainers.forEach(el => el.style.display = 'flex');
             }
         }
 
@@ -1521,8 +1977,13 @@
         }
 
         function getDisplayText(formattedText) {
-            if (!isMobileViewActive) return formattedText === "" ? "--" : formattedText;
-            if (formattedText === "") return "--";
+            if (formattedText === "") return "";
+            if (!isMobileViewActive) {
+                if (formattedText.includes("(WFH)")) {
+                    return formattedText.replace(" (WFH)", '<i class="fa-solid fa-house wfh-home-icon" title="Work From Home"></i>');
+                }
+                return formattedText;
+            }
             
             if (["RD", "VL", "SL", "LWOP"].includes(formattedText)) return formattedText;
             if (formattedText.startsWith("Adjusted") || formattedText === "Adjusted") return "Adj";
@@ -1534,9 +1995,656 @@
             if (timeMatch) {
                 display = `${timeMatch[1]}-${timeMatch[2]}`;
             }
-            if (isWfh) display += "🏠";
+            if (isWfh) display += '<i class="fa-solid fa-house wfh-home-icon" style="margin-left:2px; font-size:8.5px;" title="Work From Home"></i>';
             
             return display;
+        }
+
+        /* =========================================================
+           UPLOAD DRAFT SCREENSHOT: LOCAL ANALYZER & MONTH SECURITY
+           ========================================================= */
+        function openUploadDraftModal() {
+            if (isViewOnlyMode) {
+                alert("🔒 View-Only Mode Active: Please click '🔑 Admin Login' to upload a draft.");
+                return;
+            }
+            document.getElementById('uploadDraftModal').classList.add('show');
+        }
+
+        function closeUploadDraftModal() {
+            document.getElementById('uploadDraftModal').classList.remove('show');
+        }
+
+        function setDraftStatus(msg, isError = false) {
+            const bar = document.getElementById('draftStatusBar');
+            if (!msg) {
+                bar.style.display = 'none';
+                return;
+            }
+            bar.style.display = 'block';
+            bar.textContent = msg;
+            bar.style.color = isError ? '#f87171' : '#38bdf8';
+            bar.style.borderColor = isError ? 'rgba(248, 113, 113, 0.4)' : 'rgba(56, 189, 248, 0.35)';
+            bar.style.background = isError ? 'rgba(239, 68, 68, 0.12)' : 'rgba(56, 189, 248, 0.12)';
+        }
+
+        function loadDraftImageFile(file) {
+            if (!file || !file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                const img = new Image();
+                img.onload = function() {
+                    draftUploadedImage = img;
+                    const previewImg = document.getElementById('draftPreviewImg');
+                    previewImg.src = ev.target.result;
+                    document.getElementById('draftPreviewImgWrap').style.display = 'block';
+                    document.getElementById('draftResultSection').style.display = 'none';
+                    document.getElementById('btnApplyDraft').style.display = 'none';
+                    setDraftStatus(`Image loaded (${img.width} × ${img.height}px). Click "Analyze Screenshot" to parse shifts.`);
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Paste (Ctrl+V / Cmd+V) listener when modal is open
+        document.addEventListener('paste', function(e) {
+            const modal = document.getElementById('uploadDraftModal');
+            if (!modal || !modal.classList.contains('show')) return;
+            const items = (e.clipboardData || window.clipboardData).items;
+            for (let i = 0; i < items.length; i++) {
+                if (items[i].type.indexOf('image') !== -1) {
+                    const blob = items[i].getAsFile();
+                    loadDraftImageFile(blob);
+                    e.preventDefault();
+                    break;
+                }
+            }
+        });
+
+        // Drag & drop + File picker wiring
+        (function initDraftDropzone() {
+            const dz = document.getElementById('draftDropzone');
+            const fi = document.getElementById('draftFileInput');
+            if (!dz || !fi) return;
+
+            fi.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    loadDraftImageFile(e.target.files[0]);
+                }
+            });
+
+            dz.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dz.classList.add('dragover');
+            });
+            dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+            dz.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dz.classList.remove('dragover');
+                if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                    loadDraftImageFile(e.dataTransfer.files[0]);
+                }
+            });
+        })();
+
+        function clusterPositions(indices, minGap = 10) {
+            if (!indices.length) return [];
+            const clusters = [];
+            let current = [indices[0]];
+            for (let i = 1; i < indices.length; i++) {
+                if (indices[i] - indices[i - 1] <= minGap) {
+                    current.push(indices[i]);
+                } else {
+                    clusters.push(Math.round(current.reduce((a, b) => a + b, 0) / current.length));
+                    current = [indices[i]];
+                }
+            }
+            clusters.push(Math.round(current.reduce((a, b) => a + b, 0) / current.length));
+            return clusters;
+        }
+
+        function detectGridLines(imgData, width, height) {
+            const data = imgData.data;
+
+            let topY = 0, bottomY = height - 1, leftX = 0, rightX = width - 1;
+            const isNonWhite = (x, y) => {
+                const idx = (y * width + x) * 4;
+                return data[idx] < 245 || data[idx + 1] < 245 || data[idx + 2] < 245;
+            };
+
+            for (let y = 0; y < height; y++) {
+                let count = 0;
+                for (let x = 0; x < width; x += 2) if (isNonWhite(x, y)) count++;
+                if (count > width * 0.15) { topY = y; break; }
+            }
+            for (let y = height - 1; y >= 0; y--) {
+                let count = 0;
+                for (let x = 0; x < width; x += 2) if (isNonWhite(x, y)) count++;
+                if (count > width * 0.15) { bottomY = y; break; }
+            }
+            for (let x = 0; x < width; x++) {
+                let count = 0;
+                for (let y = topY; y <= bottomY; y++) if (isNonWhite(x, y)) count++;
+                if (count > (bottomY - topY) * 0.25) { leftX = x; break; }
+            }
+            for (let x = width - 1; x >= 0; x--) {
+                let count = 0;
+                for (let y = topY; y <= bottomY; y++) if (isNonWhite(x, y)) count++;
+                if (count > (bottomY - topY) * 0.25) { rightX = x; break; }
+            }
+
+            const tableW = Math.max(1, rightX - leftX);
+            const tableH = Math.max(1, bottomY - topY);
+
+            const hCandidates = [];
+            for (let y = topY; y <= bottomY; y++) {
+                let darkCount = 0;
+                for (let x = leftX; x <= rightX; x++) {
+                    const idx = (y * width + x) * 4;
+                    const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+                    if (lum < 95) darkCount++;
+                }
+                if (darkCount / tableW > 0.55) hCandidates.push(y);
+            }
+            let hLines = clusterPositions(hCandidates, 8);
+            if (!hLines.length || hLines[0] - topY > 12) hLines.unshift(topY);
+            if (bottomY - hLines[hLines.length - 1] > 12) hLines.push(bottomY);
+
+            const cleanHLines = [hLines[0]];
+            for (let i = 1; i < hLines.length; i++) {
+                if (hLines[i] - cleanHLines[cleanHLines.length - 1] >= 14) {
+                    cleanHLines.push(hLines[i]);
+                }
+            }
+
+            const vCandidates = [];
+            for (let x = leftX; x <= rightX; x++) {
+                let darkCount = 0;
+                for (let y = topY; y <= bottomY; y++) {
+                    const idx = (y * width + x) * 4;
+                    const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+                    if (lum < 95) darkCount++;
+                }
+                if (darkCount / tableH > 0.55) vCandidates.push(x);
+            }
+            let vLines = clusterPositions(vCandidates, 8);
+            if (!vLines.length || vLines[0] - leftX > 12) vLines.unshift(leftX);
+            if (rightX - vLines[vLines.length - 1] > 18) vLines.push(rightX);
+
+            const cleanVLines = [vLines[0]];
+            for (let i = 1; i < vLines.length; i++) {
+                if (vLines[i] - cleanVLines[cleanVLines.length - 1] >= 22) {
+                    cleanVLines.push(vLines[i]);
+                }
+            }
+
+            return { hLines: cleanHLines, vLines: cleanVLines };
+        }
+
+        function sampleCellStats(imgData, width, x0, y0, x1, y1) {
+            const data = imgData.data;
+            const padX = Math.max(3, Math.floor((x1 - x0) * 0.1));
+            const padY = Math.max(3, Math.floor((y1 - y0) * 0.15));
+            const sx0 = Math.min(x1 - 1, x0 + padX);
+            const sx1 = Math.max(sx0 + 1, x1 - padX);
+            const sy0 = Math.min(y1 - 1, y0 + padY);
+            const sy1 = Math.max(sy0 + 1, y1 - padY);
+
+            const pixels = [];
+            for (let y = sy0; y < sy1; y++) {
+                for (let x = sx0; x < sx1; x++) {
+                    const idx = (y * width + x) * 4;
+                    const r = data[idx], g = data[idx + 1], b = data[idx + 2];
+                    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                    pixels.push({ r, g, b, lum });
+                }
+            }
+            if (!pixels.length) return { r: 255, g: 255, b: 255, lum: 255, inkRatio: 0 };
+
+            pixels.sort((a, b) => b.lum - a.lum);
+            const bgSampleCount = Math.max(1, Math.floor(pixels.length * 0.55));
+            let sumR = 0, sumG = 0, sumB = 0, sumLum = 0;
+            for (let i = 0; i < bgSampleCount; i++) {
+                sumR += pixels[i].r;
+                sumG += pixels[i].g;
+                sumB += pixels[i].b;
+                sumLum += pixels[i].lum;
+            }
+            const bgR = Math.round(sumR / bgSampleCount);
+            const bgG = Math.round(sumG / bgSampleCount);
+            const bgB = Math.round(sumB / bgSampleCount);
+            const bgLum = sumLum / bgSampleCount;
+
+            let inkCount = 0;
+            for (let i = 0; i < pixels.length; i++) {
+                if (pixels[i].lum < 125 && (bgLum - pixels[i].lum) > 45) {
+                    inkCount++;
+                }
+            }
+            const inkRatio = inkCount / pixels.length;
+
+            return { r: bgR, g: bgG, b: bgB, lum: bgLum, inkRatio };
+        }
+
+        function isPinkMagentaCell(r, g, b) {
+            return (r > 195 && b > 135 && (r - g) > 35 && (b - g) > 18);
+        }
+
+        function parseMonthYearFromHeaderText(rawText) {
+            if (!rawText) return { monthIdx: null, year: null };
+            const t = rawText.toLowerCase();
+
+            const monthPatterns = [
+                { idx: 0, re: /\b(january|jan)\b/ },
+                { idx: 1, re: /\b(february|feb)\b/ },
+                { idx: 2, re: /\b(march|mar)\b/ },
+                { idx: 3, re: /\b(april|apr)\b/ },
+                { idx: 4, re: /\b(may)\b/ },
+                { idx: 5, re: /\b(june|jun)\b/ },
+                { idx: 6, re: /\b(july|jul)\b/ },
+                { idx: 7, re: /\b(august|aug)\b/ },
+                { idx: 8, re: /\b(september|sept|sep)\b/ },
+                { idx: 9, re: /\b(october|oct)\b/ },
+                { idx: 10, re: /\b(november|nov)\b/ },
+                { idx: 11, re: /\b(december|dec)\b/ }
+            ];
+
+            let monthIdx = null;
+            for (const mp of monthPatterns) {
+                if (mp.re.test(t)) {
+                    monthIdx = mp.idx;
+                    break;
+                }
+            }
+
+            const yearMatch = t.match(/\b(20[2-4]\d)\b/);
+            const year = yearMatch ? parseInt(yearMatch[1], 10) : null;
+
+            return { monthIdx, year };
+        }
+
+        function updateDraftMonthSecurityUI() {
+            const box = document.getElementById('draftMonthSecurityBox');
+            const msg = document.getElementById('draftMonthSecurityMsg');
+            const targetMonth = parseInt(document.getElementById('draftTargetMonth').value, 10);
+            const targetYear = parseInt(document.getElementById('draftTargetYear').value, 10);
+            const activeMonth = parseInt(monthSelect.value, 10);
+            const activeYear = parseInt(yearInput.value, 10);
+
+            const targetLabel = `${monthNames[targetMonth]} ${targetYear}`;
+            const activeLabel = `${monthNames[activeMonth]} ${activeYear}`;
+
+            box.classList.remove('matched', 'mismatch', 'unknown');
+
+            if (detectedDraftMonth !== null) {
+                const detectedLabel = `${monthNames[detectedDraftMonth]}${detectedDraftYear ? ' ' + detectedDraftYear : ''}`;
+                if (targetMonth !== activeMonth || targetYear !== activeYear) {
+                    box.classList.add('mismatch');
+                    msg.innerHTML = `⚠️ <strong>Month Switch Alert:</strong> Screenshot is for <u>${detectedLabel}</u> (calendar is on ${activeLabel}). Applying will safely save to <strong>${targetLabel}</strong> and switch view.`;
+                } else {
+                    box.classList.add('matched');
+                    msg.innerHTML = `🔒 <strong>Month Verified:</strong> Screenshot matches <u>${targetLabel}</u>.`;
+                }
+            } else {
+                box.classList.add('unknown');
+                msg.innerHTML = `⚠️ <strong>Month Not Detected in Header:</strong> Please verify target month/year on the right before applying (currently <strong>${targetLabel}</strong>).`;
+            }
+        }
+
+        function parseShiftFromOcrText(rawText, isWfh) {
+            if (!rawText) return "";
+            const t = rawText.toUpperCase().replace(/[^A-Z0-9:\-\/ ]/g, '').trim();
+            if (!t) return "";
+
+            if (/\bLWOP\b/.test(t)) return "LWOP";
+            if (/\bVL\b/.test(t)) return "VL";
+            if (/\bSL\b/.test(t)) return "SL";
+            if (/\bPH\b/.test(t) && /\bRD\b/.test(t)) return "RD";
+            if (/\bPH\b/.test(t)) return "Adjusted: PH";
+            if (/\bRD\b/.test(t) || t === "RO") return "RD";
+
+            const suffix = isWfh ? " (WFH)" : "";
+
+            if (/6\s*(AM|:00)?\s*[-–]\s*(3|15)/.test(t)) return `6:00 - 15:00${suffix}`;
+            if (/7\s*(AM|:00)?\s*[-–]\s*(4|16)/.test(t)) return `7:00 - 16:00${suffix}`;
+            if (/9\s*(AM|:00)?\s*[-–]\s*(6|18)/.test(t)) return `9:00 - 18:00${suffix}`;
+            if (/12\s*(PM|:00)?\s*[-–]\s*(9|21)/.test(t)) return `12:00 - 21:00${suffix}`;
+            if (/(3\s*PM|15\s*:00)\s*[-–]\s*(12\s*AM|0+:00|00)/.test(t) || /3PM/.test(t) || /12AM/.test(t)) {
+                return `15:00 - 00:00${suffix}`;
+            }
+
+            return "";
+        }
+
+        async function ocrCrop(sourceCanvas, worker, x0, y0, x1, y1, scale = 3, isDarkBg = false) {
+            const w = Math.max(1, x1 - x0);
+            const h = Math.max(1, y1 - y0);
+            const cropCanvas = document.createElement('canvas');
+            cropCanvas.width = w * scale;
+            cropCanvas.height = h * scale;
+            const cctx = cropCanvas.getContext('2d');
+            cctx.imageSmoothingEnabled = true;
+            cctx.fillStyle = isDarkBg ? '#000000' : '#ffffff';
+            cctx.fillRect(0, 0, cropCanvas.width, cropCanvas.height);
+            cctx.drawImage(sourceCanvas, x0 + 2, y0 + 2, Math.max(1, w - 4), Math.max(1, h - 4), 0, 0, cropCanvas.width, cropCanvas.height);
+
+            const imgData = cctx.getImageData(0, 0, cropCanvas.width, cropCanvas.height);
+            const d = imgData.data;
+            for (let i = 0; i < d.length; i += 4) {
+                const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                // For dark header cells (white text on charcoal bg), invert so text becomes crisp black on white
+                const v = isDarkBg ? (lum > 140 ? 0 : 255) : (lum < 115 ? 0 : 255);
+                d[i] = d[i + 1] = d[i + 2] = v;
+            }
+            cctx.putImageData(imgData, 0, 0);
+
+            const res = await worker.recognize(cropCanvas);
+            return (res && res.data && res.data.text) ? res.data.text.trim() : "";
+        }
+
+        function matchMemberName(ocrName, fallbackRowIdx, activeMembers) {
+            const cleaned = (ocrName || "").toLowerCase().replace(/[^a-z]/g, '');
+            if (cleaned) {
+                for (let i = 0; i < teamObjects.length; i++) {
+                    const mLow = teamObjects[i].name.toLowerCase();
+                    if (mLow === cleaned || mLow.startsWith(cleaned) || cleaned.startsWith(mLow)) {
+                        return i;
+                    }
+                }
+                if (cleaned.length >= 3) {
+                    for (let i = 0; i < teamObjects.length; i++) {
+                        if (teamObjects[i].name.toLowerCase().includes(cleaned.substring(0, 3))) {
+                            return i;
+                        }
+                    }
+                }
+            }
+            if (activeMembers[fallbackRowIdx]) {
+                return teamObjects.findIndex(t => t.name === activeMembers[fallbackRowIdx].name);
+            }
+            return -1;
+        }
+
+        async function analyzeDraftScreenshot() {
+            if (!draftUploadedImage) {
+                setDraftStatus("⚠️ Please paste (Ctrl+V) or select a screenshot first.", true);
+                return;
+            }
+
+            const btnAnalyze = document.getElementById('btnAnalyzeDraft');
+            btnAnalyze.disabled = true;
+            btnAnalyze.innerText = "⏳ Analyzing...";
+            setDraftStatus("🔍 Detecting spreadsheet grid & colors locally...");
+
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = draftUploadedImage.width;
+                canvas.height = draftUploadedImage.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(draftUploadedImage, 0, 0);
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+                const { hLines, vLines } = detectGridLines(imgData, canvas.width, canvas.height);
+                if (hLines.length < 3 || vLines.length < 3) {
+                    throw new Error("Could not detect spreadsheet grid lines. Please upload a crisp crop of the Excel rota table.");
+                }
+
+                // Determine how many top rows are dark headers (usually 2: day number + weekday)
+                let dataStartRow = 0;
+                for (let r = 0; r < Math.min(3, hLines.length - 1); r++) {
+                    const sample = sampleCellStats(imgData, canvas.width, vLines[1], hLines[r], vLines[2], hLines[r + 1]);
+                    if (sample.lum < 130) {
+                        dataStartRow = r + 1;
+                    } else {
+                        break;
+                    }
+                }
+
+                setDraftStatus("🧠 Initializing local OCR engine...");
+                const worker = await Tesseract.createWorker('eng');
+
+                // SECURITY STEP: Fetch Month & Year from the top-left corner cell
+                detectedDraftMonth = null;
+                detectedDraftYear = null;
+                if (dataStartRow > 0) {
+                    setDraftStatus("📅 Reading Month & Year from screenshot header...");
+                    const cornerStats = sampleCellStats(imgData, canvas.width, vLines[0], hLines[0], vLines[1], hLines[dataStartRow]);
+                    const isDarkCorner = cornerStats.lum < 135;
+                    const cornerText = await ocrCrop(canvas, worker, vLines[0], hLines[0], vLines[1], hLines[dataStartRow], 3, isDarkCorner);
+                    const parsedHeader = parseMonthYearFromHeaderText(cornerText);
+                    detectedDraftMonth = parsedHeader.monthIdx;
+                    detectedDraftYear = parsedHeader.year;
+                }
+
+                const targetMonthSel = document.getElementById('draftTargetMonth');
+                const targetYearInp = document.getElementById('draftTargetYear');
+                targetMonthSel.value = (detectedDraftMonth !== null) ? detectedDraftMonth : parseInt(monthSelect.value, 10);
+                targetYearInp.value = (detectedDraftYear !== null) ? detectedDraftYear : parseInt(yearInput.value, 10);
+
+                const effectiveMonth = parseInt(targetMonthSel.value, 10);
+                const effectiveYear = parseInt(targetYearInp.value, 10);
+                const totalDaysInMonth = new Date(effectiveYear, effectiveMonth + 1, 0).getDate();
+                const activeMembers = teamObjects.filter(m => isMemberActiveInMonth(m, effectiveYear, effectiveMonth));
+
+                const treatPinkAsWfh = document.getElementById('treatPinkAsWfh').checked;
+                const startDay = parseInt(document.getElementById('draftStartDay').value, 10) || 1;
+
+                parsedDraftRows = [];
+                const numDayCols = vLines.length - 2;
+                let detectedCount = 0;
+                let blankCount = 0;
+                let wfhCount = 0;
+
+                for (let r = dataStartRow; r < hLines.length - 1; r++) {
+                    const y0 = hLines[r], y1 = hLines[r + 1];
+                    const rowOrder = r - dataStartRow;
+
+                    setDraftStatus(`⚙️ Scanning row ${rowOrder + 1} of ${hLines.length - 1 - dataStartRow}...`);
+
+                    const ocrName = await ocrCrop(canvas, worker, vLines[0], y0, vLines[1], y1, 3, false);
+                    const memberIdx = matchMemberName(ocrName, rowOrder, activeMembers);
+
+                    const rowShifts = {};
+                    for (let c = 1; c < vLines.length - 1; c++) {
+                        const dayNum = startDay + (c - 1);
+                        if (dayNum > totalDaysInMonth) break;
+
+                        const x0 = vLines[c], x1 = vLines[c + 1];
+                        const stats = sampleCellStats(imgData, canvas.width, x0, y0, x1, y1);
+                        const { r: bgR, g: bgG, b: bgB, inkRatio } = stats;
+
+                        let shiftVal = "";
+
+                        // 1. BLANK / UNDECIDED WHITE CELL -> STRICTLY LEAVE EMPTY
+                        if (bgR > 232 && bgG > 232 && bgB > 232 && inkRatio < 0.016) {
+                            shiftVal = "";
+                            blankCount++;
+                        }
+                        // 2. PINK / MAGENTA CELL -> WFH (Home icon) + OCR shift time
+                        else if (isPinkMagentaCell(bgR, bgG, bgB)) {
+                            const cellText = await ocrCrop(canvas, worker, x0, y0, x1, y1, 3, false);
+                            shiftVal = parseShiftFromOcrText(cellText, treatPinkAsWfh);
+                            if (!shiftVal) {
+                                shiftVal = treatPinkAsWfh ? "9:00 - 18:00 (WFH)" : "9:00 - 18:00";
+                            }
+                            if (shiftVal.includes("(WFH)")) wfhCount++;
+                            detectedCount++;
+                        }
+                        // 3. BRIGHT YELLOW -> VL
+                        else if (bgR > 215 && bgG > 205 && bgB < 105) {
+                            shiftVal = "VL";
+                            detectedCount++;
+                        }
+                        // 4. DARK NAVY BLUE -> LWOP
+                        else if (bgB > 95 && bgR < 65 && bgG < 75) {
+                            shiftVal = "LWOP";
+                            detectedCount++;
+                        }
+                        // 5. PURPLE / LAVENDER -> SL
+                        else if (bgB > bgG + 25 && bgR > bgG + 10 && bgR < 225) {
+                            shiftVal = "SL";
+                            detectedCount++;
+                        }
+                        // 6. GREEN -> 7:00 - 16:00
+                        else if (bgG > bgR + 25 && bgG > bgB + 20) {
+                            shiftVal = "7:00 - 16:00";
+                            detectedCount++;
+                        }
+                        // 7. MINT / LIGHT GREEN -> 9:00 - 18:00
+                        else if (bgG > 195 && bgR > 145 && bgB > 170 && (bgG - bgR) >= 12) {
+                            shiftVal = "9:00 - 18:00";
+                            detectedCount++;
+                        }
+                        // 8. CORAL / SALMON RED -> 12:00 - 21:00
+                        else if (bgR > 195 && bgG < 160 && bgB < 160 && Math.abs(bgG - bgB) < 28) {
+                            shiftVal = "12:00 - 21:00";
+                            detectedCount++;
+                        }
+                        // 9. SOFT ROSE / PEACH -> 15:00 - 00:00
+                        else if (bgR > 225 && bgG > 185 && bgB > 185 && (bgR - bgG) >= 15) {
+                            shiftVal = "15:00 - 00:00";
+                            detectedCount++;
+                        }
+                        // 10. GREY -> RD or PH (check via OCR)
+                        else if (Math.abs(bgR - bgG) < 20 && Math.abs(bgG - bgB) < 20 && bgR >= 115 && bgR <= 205) {
+                            const cellText = await ocrCrop(canvas, worker, x0, y0, x1, y1, 3, false);
+                            const parsed = parseShiftFromOcrText(cellText, false);
+                            shiftVal = parsed || "RD";
+                            detectedCount++;
+                        }
+                        // 11. WHITE CELL WITH DARK TEXT (e.g. Matthew's 3PM-12AM)
+                        else if (inkRatio >= 0.016) {
+                            const cellText = await ocrCrop(canvas, worker, x0, y0, x1, y1, 3, false);
+                            shiftVal = parseShiftFromOcrText(cellText, false);
+                            if (shiftVal) detectedCount++;
+                            else blankCount++;
+                        } else {
+                            shiftVal = "";
+                            blankCount++;
+                        }
+
+                        rowShifts[dayNum] = shiftVal;
+                    }
+
+                    parsedDraftRows.push({
+                        memberIdx,
+                        ocrName: ocrName || `Row ${rowOrder + 1}`,
+                        shifts: rowShifts
+                    });
+                }
+
+                await worker.terminate();
+
+                updateDraftMonthSecurityUI();
+                renderDraftPreviewTable(startDay, Math.min(totalDaysInMonth, startDay + numDayCols - 1));
+                document.getElementById('draftStatsBadge').textContent =
+                    `${detectedCount} shifts detected • ${wfhCount} WFH • ${blankCount} blank (left undecided)`;
+                document.getElementById('draftResultSection').style.display = 'flex';
+                document.getElementById('btnApplyDraft').style.display = 'inline-flex';
+                setDraftStatus(`✅ Analysis complete! Verify the target month and preview below, then click "Apply Draft to Rota".`);
+            } catch (err) {
+                console.error(err);
+                setDraftStatus(`❌ ${err.message || "Failed to analyze screenshot."}`, true);
+            } finally {
+                btnAnalyze.disabled = false;
+                btnAnalyze.innerText = "🔍 Analyze Screenshot";
+            }
+        }
+
+        function renderDraftPreviewTable(startDay, endDay) {
+            const tbl = document.getElementById('draftResultTable');
+            let html = `<thead><tr><th style="min-width:120px; text-align:left;">Member</th>`;
+            for (let d = startDay; d <= endDay; d++) {
+                html += `<th>${d}</th>`;
+            }
+            html += `</tr></thead><tbody>`;
+
+            parsedDraftRows.forEach((row, rIdx) => {
+                let memberOptions = `<option value="-1">-- Skip Row (${row.ocrName}) --</option>`;
+                teamObjects.forEach((m, idx) => {
+                    const sel = idx === row.memberIdx ? 'selected' : '';
+                    memberOptions += `<option value="${idx}" ${sel}>${m.name}</option>`;
+                });
+
+                html += `<tr><td class="draft-member-cell">
+                    <select onchange="parsedDraftRows[${rIdx}].memberIdx = parseInt(this.value, 10)" style="padding:2px 4px; font-size:11px; background:#fff; color:#0f172a; border:1px solid #94a3b8; border-radius:4px; width:100%;">
+                        ${memberOptions}
+                    </select>
+                </td>`;
+
+                for (let d = startDay; d <= endDay; d++) {
+                    const val = row.shifts[d] || "";
+                    if (!val) {
+                        html += `<td class="draft-blank-cell" title="Blank / Undecided — will remain empty">—</td>`;
+                    } else {
+                        const info = getShiftInfo(val);
+                        const disp = getDisplayText(formatShiftForTimezone(val));
+                        html += `<td class="${info.bgClass}" title="${val}">${disp}</td>`;
+                    }
+                }
+                html += `</tr>`;
+            });
+
+            html += `</tbody>`;
+            tbl.innerHTML = html;
+        }
+
+        async function applyDraftToRota() {
+            if (isViewOnlyMode) return;
+            if (!parsedDraftRows.length) return;
+
+            const targetMonth = parseInt(document.getElementById('draftTargetMonth').value, 10);
+            const targetYear = parseInt(document.getElementById('draftTargetYear').value, 10);
+            const activeMonth = parseInt(monthSelect.value, 10);
+            const activeYear = parseInt(yearInput.value, 10);
+            const targetLabel = `${monthNames[targetMonth]} ${targetYear}`;
+
+            // Extra security confirmation so data is never misplaced
+            const confirmMsg = (targetMonth !== activeMonth || targetYear !== activeYear)
+                ? `🔒 Confirm Target Month:\n\nApply these draft shifts to ${targetLabel}?\n(Your calendar will automatically switch to ${targetLabel}. Blank cells will remain undecided.)`
+                : `Apply these draft shifts to ${targetLabel}?\n(Blank cells will remain undecided.)`;
+
+            if (!confirm(confirmMsg)) return;
+
+            const targetMonthKey = `${targetYear}_${targetMonth + 1}`;
+            let targetData = {};
+
+            if (targetMonth === activeMonth && targetYear === activeYear) {
+                targetData = rotaData || {};
+            } else {
+                const snap = await db.ref(`rota_data/${targetMonthKey}`).once('value');
+                targetData = snap.val() || {};
+            }
+
+            parsedDraftRows.forEach(row => {
+                if (row.memberIdx < 0 || row.memberIdx >= team.length) return;
+                Object.keys(row.shifts).forEach(dayKey => {
+                    const d = parseInt(dayKey, 10);
+                    const val = row.shifts[dayKey];
+                    // Strictly leave blank/undecided cells empty
+                    if (!val || val.trim() === "") return;
+
+                    if (!targetData[d]) targetData[d] = Array(team.length).fill("");
+                    targetData[d][row.memberIdx] = val;
+                });
+            });
+
+            await db.ref(`rota_data/${targetMonthKey}`).set(targetData);
+
+            // Switch calendar view to the target month/year if different
+            if (targetMonth !== activeMonth || targetYear !== activeYear) {
+                monthSelect.value = targetMonth;
+                yearInput.value = targetYear;
+                renderPHHolidays();
+                listenToDatabase();
+            } else {
+                rotaData = targetData;
+                renderAll();
+            }
+
+            closeUploadDraftModal();
+            alert(`✓ Draft shifts safely applied to ${targetLabel}! Blank cells were left undecided.`);
         }
 
         function renderAll() {
@@ -1545,12 +2653,15 @@
             renderWFHTracker();
             renderVLPieChart();
             renderLateShiftTracker();
+            updateAdminUI();
         }
 
         function renderCalendar() {
             if (isMobileViewActive) {
+                standardTableContainer.classList.add('vertical-mode');
                 renderVerticalCalendar();
             } else {
+                standardTableContainer.classList.remove('vertical-mode');
                 renderHorizontalCalendar();
             }
 
@@ -1569,9 +2680,10 @@
             requestAnimationFrame(() => {
                 const container = document.getElementById('standardTableContainer');
                 const mondayHeader = document.getElementById('current-week-monday-col');
+                const personCol = document.querySelector('#standardTableContainer .person-col');
                 if (container && mondayHeader) {
-                    const personColWidth = 145;
-                    const scrollTarget = mondayHeader.offsetLeft - personColWidth - 5;
+                    const personColWidth = personCol ? personCol.offsetWidth : 148;
+                    const scrollTarget = mondayHeader.offsetLeft - personColWidth - 2;
                     container.scrollLeft = Math.max(0, scrollTarget);
                 }
             });
@@ -1594,7 +2706,7 @@
                 menu.classList.add('show');
 
                 const rect = btn.getBoundingClientRect();
-                const menuHeight = menu.offsetHeight || 270;
+                const menuHeight = menu.offsetHeight || 290;
                 const menuWidth = menu.offsetWidth || 280;
 
                 const spaceBelow = window.innerHeight - rect.bottom;
@@ -1633,7 +2745,14 @@
                 const item = document.createElement('div');
                 item.className = `custom-dropdown-item ${s.itemClass}`;
                 const displayShift = formatShiftForTimezone(s.text);
-                item.textContent = displayShift === "" ? "-- Select --" : displayShift;
+                item.title = displayShift || "Clear Cell";
+                if (displayShift === "") {
+                    item.textContent = "-- Select --";
+                } else if (displayShift.includes("(WFH)")) {
+                    item.innerHTML = displayShift.replace(" (WFH)", '<i class="fa-solid fa-house wfh-home-icon" title="Work From Home"></i>');
+                } else {
+                    item.textContent = displayShift;
+                }
 
                 item.addEventListener('click', (e) => {
                     if (isViewOnlyMode) return;
@@ -1661,6 +2780,7 @@
 
                     btn.innerHTML = getDisplayText(formattedText);
                     btn.className = `custom-dropdown-btn ${info.bgClass}`;
+                    btn.title = formattedText || "Click to assign shift";
                     menu.classList.remove('show');
 
                     if (!rotaData[dayNum]) rotaData[dayNum] = Array(team.length).fill("");
@@ -1676,13 +2796,14 @@
         }
 
         function renderHorizontalCalendar() {
-            scheduleHeaderRow.innerHTML = '';
+            scheduleThead.innerHTML = '';
             tbody.innerHTML = '';
 
             const selectedMonth = parseInt(monthSelect.value);
             const selectedYear = parseInt(yearInput.value);
             const totalDays = new Date(selectedYear, selectedMonth + 1, 0).getDate();
-            const monthLabel = monthSelect.options[selectedMonth].text.substring(0, 3);
+            const fullMonthName = monthNames[selectedMonth];
+            const holidayMap = getHolidayMapForMonth(selectedMonth);
 
             const realToday = new Date();
             const isCurrentMonthAndYear = (selectedMonth === realToday.getMonth() && selectedYear === realToday.getFullYear());
@@ -1702,46 +2823,72 @@
                 }
             }
 
-            let headerHtml = '<th class="person-col">Person</th>';
+            let dayNumRowHtml = `<tr class="excel-day-num-row"><th class="person-col" rowspan="2">${fullMonthName} ${selectedYear}</th>`;
+            let weekdayRowHtml = `<tr class="excel-weekday-row">`;
+
             for (let d = 1; d <= totalDays; d++) {
                 const dateObj = new Date(selectedYear, selectedMonth, d);
-                const dayName = weekdays[dateObj.getDay()];
+                const dayName = weekdaysShort[dateObj.getDay()];
                 const isSunday = (dateObj.getDay() === 0);
                 const dividerClass = isSunday ? 'week-divider' : '';
                 const isToday = isCurrentMonthAndYear && (d === todayDayNum);
                 const isMondayTarget = isCurrentMonthAndYear && (d === mondayTargetDay);
+                const holidayName = holidayMap[d];
 
                 const mondayHeaderId = isMondayTarget ? 'id="current-week-monday-col"' : '';
-                const todayHeaderBox = isToday 
-                    ? `<div class="today-header-box">${dayName}<br><span style="font-size:11px;">${d} ${monthLabel}</span></div>`
-                    : `<div>${dayName}</div><div style="font-size:11px; font-weight:600; opacity:0.8; margin-top:2px;">${d} ${monthLabel}</div>`;
 
-                headerHtml += `<th ${mondayHeaderId} class="${dividerClass}">${todayHeaderBox}</th>`;
+                let numClasses = [];
+                let wkClasses = [];
+                if (dividerClass) {
+                    numClasses.push(dividerClass);
+                    wkClasses.push(dividerClass);
+                }
+                if (isToday) {
+                    numClasses.push('today-header-cell');
+                    wkClasses.push('today-header-cell');
+                } else if (holidayName) {
+                    const isMajor = /New Year|Labor|Independence|Christmas|Rizal|Valor|Good Friday/i.test(holidayName);
+                    numClasses.push(isMajor ? 'holiday-header-major' : 'holiday-header');
+                }
+
+                const titleAttr = isToday
+                    ? `title="Today (${fullMonthName} ${d}, ${selectedYear})${holidayName ? ' • ' + holidayName : ''}"`
+                    : (holidayName ? `title="PH Holiday: ${holidayName}"` : '');
+
+                dayNumRowHtml += `<th ${mondayHeaderId} class="${numClasses.join(' ')}" ${titleAttr}>${d}</th>`;
+                weekdayRowHtml += `<th class="${wkClasses.join(' ')}" ${titleAttr}>${dayName}</th>`;
             }
-            scheduleHeaderRow.innerHTML = headerHtml;
 
+            dayNumRowHtml += `</tr>`;
+            weekdayRowHtml += `</tr>`;
+            scheduleThead.innerHTML = dayNumRowHtml + weekdayRowHtml;
+
+            let visibleRowIdx = 0;
             teamObjects.forEach((memberObj, memberIdx) => {
                 if (!isMemberActiveInMonth(memberObj, selectedYear, selectedMonth)) return;
 
                 const member = memberObj.name;
                 const loc = memberObj.location || "MANILA";
                 const tr = document.createElement('tr');
+                tr.className = `person-tint-${visibleRowIdx % 6}`;
+                visibleRowIdx++;
 
                 const tdPerson = document.createElement('td');
                 tdPerson.className = 'person-col';
                 tdPerson.innerHTML = `
-                    <div style="font-weight:700; font-size:13px; color:var(--text-main); display:flex; justify-content:space-between; align-items:center;">
+                    <div style="font-weight:700; font-size:12.5px; color:#111827; display:flex; justify-content:space-between; align-items:center;">
                         <span>${member}</span>
                         <span class="badge-location ${loc.toLowerCase()}">${loc}</span>
                     </div>
-                    <div class="bulk-set-container">
-                        <select class="bulk-select" onchange="bulkSetShift(${memberIdx}, this)">
+                    <div class="bulk-set-container" style="display: ${isViewOnlyMode ? 'none' : 'flex'};">
+                        <select class="bulk-select" onchange="bulkSetShift(${memberIdx}, this)" ${isViewOnlyMode ? 'disabled' : ''}>
                             <option value="">-- Set All --</option>
                             <option value="CLEAR">-- Clear --</option>
                             <option value="6:00 - 15:00">6:00 - 15:00</option>
                             <option value="7:00 - 16:00">7:00 - 16:00</option>
                             <option value="9:00 - 18:00">9:00 - 18:00</option>
                             <option value="12:00 - 21:00">12:00 - 21:00</option>
+                            <option value="15:00 - 00:00">15:00 - 00:00</option>
                             <option value="RD">RD</option>
                         </select>
                     </div>
@@ -1760,8 +2907,8 @@
                     const isResigned = isMemberResignedOnDay(memberObj, selectedYear, selectedMonth, d);
 
                     if (isResigned) {
-                        tdShift.style.opacity = '0.35';
-                        tdShift.innerHTML = '<span style="font-size:10px; font-weight:700; color:var(--text-muted);">--</span>';
+                        tdShift.style.backgroundColor = '#e5e7eb';
+                        tdShift.innerHTML = '<span style="font-size:10px; font-weight:700; color:#9ca3af;">--</span>';
                         tdShift.title = `${memberObj.name} resigned on ${memberObj.lastWorkingDay}`;
                     } else {
                         let activeShift = (rotaData[d] && rotaData[d][memberIdx] !== undefined) ? rotaData[d][memberIdx] : "";
@@ -1774,6 +2921,7 @@
                         const btn = document.createElement('div');
                         btn.className = `custom-dropdown-btn ${activeInfo.bgClass}`;
                         btn.innerHTML = getDisplayText(convertedText);
+                        btn.title = convertedText || "Click to assign shift";
 
                         const menu = createShiftDropdownMenu(shiftList, btn, memberIdx, d);
 
@@ -1797,19 +2945,18 @@
         }
 
         function renderVerticalCalendar() {
-            scheduleHeaderRow.innerHTML = '';
+            scheduleThead.innerHTML = '';
             tbody.innerHTML = '';
 
             const selectedMonth = parseInt(monthSelect.value);
             const selectedYear = parseInt(yearInput.value);
             const totalDays = new Date(selectedYear, selectedMonth + 1, 0).getDate();
-            const monthLabel = monthSelect.options[selectedMonth].text.substring(0, 3);
 
             const realToday = new Date();
             const isCurrentMonthAndYear = (selectedMonth === realToday.getMonth() && selectedYear === realToday.getFullYear());
             const todayDayNum = realToday.getDate();
 
-            let headerHtml = '<th class="date-col-mobile">Date</th>';
+            let headerHtml = '<tr class="excel-day-num-row"><th class="date-col-mobile">Date</th>';
             teamObjects.forEach((memberObj, memberIdx) => {
                 if (!isMemberActiveInMonth(memberObj, selectedYear, selectedMonth)) return;
 
@@ -1817,25 +2964,27 @@
                     <th>
                         <div class="mobile-member-name">${memberObj.name}</div>
                         <div class="badge-location ${memberObj.location.toLowerCase()}">${memberObj.location.substring(0,3)}</div>
-                        <div class="bulk-set-container">
-                            <select class="bulk-select" onchange="bulkSetShift(${memberIdx}, this)">
+                        <div class="bulk-set-container" style="display: ${isViewOnlyMode ? 'none' : 'flex'};">
+                            <select class="bulk-select" onchange="bulkSetShift(${memberIdx}, this)" ${isViewOnlyMode ? 'disabled' : ''}>
                                 <option value="">-- Set All --</option>
                                 <option value="CLEAR">-- Clear --</option>
                                 <option value="6:00 - 15:00">6:00 - 15:00</option>
                                 <option value="7:00 - 16:00">7:00 - 16:00</option>
                                 <option value="9:00 - 18:00">9:00 - 18:00</option>
                                 <option value="12:00 - 21:00">12:00 - 21:00</option>
+                                <option value="15:00 - 00:00">15:00 - 00:00</option>
                                 <option value="RD">RD</option>
                             </select>
                         </div>
                     </th>
                 `;
             });
-            scheduleHeaderRow.innerHTML = headerHtml;
+            headerHtml += '</tr>';
+            scheduleThead.innerHTML = headerHtml;
 
             for (let d = 1; d <= totalDays; d++) {
                 const dateObj = new Date(selectedYear, selectedMonth, d);
-                const dayName = weekdays[dateObj.getDay()];
+                const dayName = weekdaysShort[dateObj.getDay()];
                 const isToday = isCurrentMonthAndYear && (d === todayDayNum);
 
                 const tr = document.createElement('tr');
@@ -1845,10 +2994,8 @@
                 tdDate.className = 'date-col-mobile';
                 if (isToday) {
                     tdDate.classList.add('today-cell');
-                    tdDate.innerHTML = `<div class="today-header-box" style="padding:2px;"><strong style="font-size:12px;">${d}</strong><br><span style="font-size:9px;">${dayName}</span></div>`;
-                } else {
-                    tdDate.innerHTML = `<strong style="font-size:12px;">${d}</strong><br><span style="font-size:9px; opacity:0.8;">${dayName}</span>`;
                 }
+                tdDate.innerHTML = `<strong style="font-size:12px;">${d}</strong><br><span style="font-size:9px; opacity:0.85;">${dayName}</span>`;
                 tr.appendChild(tdDate);
 
                 teamObjects.forEach((memberObj, memberIdx) => {
@@ -1860,8 +3007,8 @@
                     const isResigned = isMemberResignedOnDay(memberObj, selectedYear, selectedMonth, d);
 
                     if (isResigned) {
-                        tdShift.style.opacity = '0.3';
-                        tdShift.innerHTML = '<span style="font-size:9px; font-weight:700;">--</span>';
+                        tdShift.style.backgroundColor = '#e5e7eb';
+                        tdShift.innerHTML = '<span style="font-size:9px; font-weight:700; color:#9ca3af;">--</span>';
                         tdShift.title = `${memberObj.name} resigned on ${memberObj.lastWorkingDay}`;
                     } else {
                         let activeShift = (rotaData[d] && rotaData[d][memberIdx] !== undefined) ? rotaData[d][memberIdx] : "";
