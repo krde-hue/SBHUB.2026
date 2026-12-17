@@ -363,22 +363,48 @@
         #standardTableContainer tr.person-tint-4 td.person-col { background-color: #ffffff; }
         #standardTableContainer tr.person-tint-5 td.person-col { background-color: #fff3db; }
 
-        /* Today's Date Highlight (Excel Gold Header + Crisp Column Frame) */
+        /* =========================================================
+           ORIGINAL SYSTEMATIC TODAY HIGHLIGHT (GLOWING GOLD BADGE)
+           ========================================================= */
         #standardTableContainer thead th.today-header-cell {
-            background-color: #facc15 !important;
-            color: #000000 !important;
+            background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
+            color: #0f172a !important;
             font-weight: 900 !important;
-            border-left: 2px solid #b45309 !important;
-            border-right: 2px solid #b45309 !important;
+            box-shadow: 0 0 16px rgba(250, 204, 21, 0.65);
+            border-left: 2px solid rgba(250, 204, 21, 0.85) !important;
+            border-right: 2px solid rgba(250, 204, 21, 0.85) !important;
+            position: relative;
+            z-index: 6;
         }
         #standardTableContainer thead tr.excel-day-num-row th.today-header-cell {
-            border-top: 2px solid #b45309 !important;
+            border-top: 2px solid rgba(250, 204, 21, 0.9) !important;
+            border-bottom: none !important;
+        }
+        #standardTableContainer thead tr.excel-weekday-row th.today-header-cell {
+            border-top: none !important;
+            border-bottom: 2px solid rgba(250, 204, 21, 0.9) !important;
+        }
+
+        [data-theme="light"] #standardTableContainer thead th.today-header-cell {
+            background: linear-gradient(135deg, #fef08a 0%, #fde047 100%) !important;
+            color: #713f12 !important;
+            box-shadow: 0 0 12px rgba(234, 179, 8, 0.4);
         }
 
         #standardTableContainer td.today-cell {
-            border-left: 2px solid #facc15 !important;
-            border-right: 2px solid #facc15 !important;
-            box-shadow: inset 0 0 0 1.5px rgba(250, 204, 21, 0.9);
+            background-color: rgba(250, 204, 21, 0.16) !important;
+            border-left: 2px solid rgba(250, 204, 21, 0.75) !important;
+            border-right: 2px solid rgba(250, 204, 21, 0.75) !important;
+            box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.55);
+        }
+        #standardTableContainer td.today-cell .custom-dropdown-btn {
+            box-shadow: inset 0 0 10px rgba(250, 204, 21, 0.25);
+        }
+
+        [data-theme="light"] #standardTableContainer td.today-cell {
+            background-color: rgba(254, 240, 138, 0.35) !important;
+            border-left: 2px solid rgba(234, 179, 8, 0.75) !important;
+            border-right: 2px solid rgba(234, 179, 8, 0.75) !important;
         }
 
         /* Week Divider (crisp black border after Sunday like Excel) */
@@ -985,8 +1011,9 @@
             padding: 3px 2px;
         }
         #standardTableContainer.vertical-mode td.date-col-mobile.today-cell {
-            background-color: #facc15 !important;
-            color: #000000 !important;
+            background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important;
+            color: #0f172a !important;
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.6);
         }
 
         @media screen and (max-width: 1024px) {
@@ -1211,7 +1238,7 @@
                 </div>
 
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                    <span style="font-size:12.5px; font-weight:800; color:#4ade80;">✓ Detected Schedule Preview (blank cells will be left empty / undecided)</span>
+                    <span style="font-size:12.5px; font-weight:800; color:#4ade80;">✓ Detected Schedule Preview (totally blank cells will be left empty / undecided)</span>
                     <span id="draftStatsBadge" style="font-size:11px; color:#94a3b8; font-weight:700;"></span>
                 </div>
                 <div class="draft-result-table-wrap">
@@ -2047,7 +2074,6 @@
             reader.readAsDataURL(file);
         }
 
-        // Paste (Ctrl+V / Cmd+V) listener when modal is open
         document.addEventListener('paste', function(e) {
             const modal = document.getElementById('uploadDraftModal');
             if (!modal || !modal.classList.contains('show')) return;
@@ -2062,7 +2088,6 @@
             }
         });
 
-        // Drag & drop + File picker wiring
         (function initDraftDropzone() {
             const dz = document.getElementById('draftDropzone');
             const fi = document.getElementById('draftFileInput');
@@ -2184,8 +2209,8 @@
 
         function sampleCellStats(imgData, width, x0, y0, x1, y1) {
             const data = imgData.data;
-            const padX = Math.max(3, Math.floor((x1 - x0) * 0.1));
-            const padY = Math.max(3, Math.floor((y1 - y0) * 0.15));
+            const padX = Math.max(3, Math.floor((x1 - x0) * 0.08));
+            const padY = Math.max(3, Math.floor((y1 - y0) * 0.14));
             const sx0 = Math.min(x1 - 1, x0 + padX);
             const sx1 = Math.max(sx0 + 1, x1 - padX);
             const sy0 = Math.min(y1 - 1, y0 + padY);
@@ -2216,9 +2241,10 @@
             const bgB = Math.round(sumB / bgSampleCount);
             const bgLum = sumLum / bgSampleCount;
 
+            // Count dark + anti-aliased text pixels so thin italic text (e.g. 3PM-12AM) is never misread as blank
             let inkCount = 0;
             for (let i = 0; i < pixels.length; i++) {
-                if (pixels[i].lum < 125 && (bgLum - pixels[i].lum) > 45) {
+                if (pixels[i].lum < 190 && (bgLum - pixels[i].lum) > 30) {
                     inkCount++;
                 }
             }
@@ -2306,11 +2332,23 @@
 
             const suffix = isWfh ? " (WFH)" : "";
 
+            // Custom late shifts like 18PM-02AM / 18:00-02:00
+            if (/18\s*(PM|:00)?\s*[-–]\s*0?2/.test(t)) return `Adjusted: 18:00 - 02:00`;
+
             if (/6\s*(AM|:00)?\s*[-–]\s*(3|15)/.test(t)) return `6:00 - 15:00${suffix}`;
             if (/7\s*(AM|:00)?\s*[-–]\s*(4|16)/.test(t)) return `7:00 - 16:00${suffix}`;
             if (/9\s*(AM|:00)?\s*[-–]\s*(6|18)/.test(t)) return `9:00 - 18:00${suffix}`;
             if (/12\s*(PM|:00)?\s*[-–]\s*(9|21)/.test(t)) return `12:00 - 21:00${suffix}`;
-            if (/(3\s*PM|15\s*:00)\s*[-–]\s*(12\s*AM|0+:00|00)/.test(t) || /3PM/.test(t) || /12AM/.test(t)) {
+
+            // Resilient matching for italic "3PM-12AM" / "15:00 - 00:00"
+            if (
+                /(3\s*PM|15\s*:00)\s*[-– ]*\s*(12\s*AM|0+:00|00)/.test(t) ||
+                /3\s*PM/.test(t) ||
+                /12\s*AM/.test(t) ||
+                /3PM/.test(t) ||
+                /12AM/.test(t) ||
+                /3\s*[-–]\s*12/.test(t)
+            ) {
                 return `15:00 - 00:00${suffix}`;
             }
 
@@ -2320,21 +2358,22 @@
         async function ocrCrop(sourceCanvas, worker, x0, y0, x1, y1, scale = 3, isDarkBg = false) {
             const w = Math.max(1, x1 - x0);
             const h = Math.max(1, y1 - y0);
+            const pad = 12;
             const cropCanvas = document.createElement('canvas');
-            cropCanvas.width = w * scale;
-            cropCanvas.height = h * scale;
+            cropCanvas.width = w * scale + pad * 2;
+            cropCanvas.height = h * scale + pad * 2;
             const cctx = cropCanvas.getContext('2d');
             cctx.imageSmoothingEnabled = true;
             cctx.fillStyle = isDarkBg ? '#000000' : '#ffffff';
             cctx.fillRect(0, 0, cropCanvas.width, cropCanvas.height);
-            cctx.drawImage(sourceCanvas, x0 + 2, y0 + 2, Math.max(1, w - 4), Math.max(1, h - 4), 0, 0, cropCanvas.width, cropCanvas.height);
+            cctx.drawImage(sourceCanvas, x0 + 2, y0 + 2, Math.max(1, w - 4), Math.max(1, h - 4), pad, pad, w * scale, h * scale);
 
             const imgData = cctx.getImageData(0, 0, cropCanvas.width, cropCanvas.height);
             const d = imgData.data;
             for (let i = 0; i < d.length; i += 4) {
                 const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
-                // For dark header cells (white text on charcoal bg), invert so text becomes crisp black on white
-                const v = isDarkBg ? (lum > 140 ? 0 : 255) : (lum < 115 ? 0 : 255);
+                // Gentler threshold (170) on light bg preserves thin italic strokes like Matthew's 3PM-12AM
+                const v = isDarkBg ? (lum > 140 ? 0 : 255) : (lum < 170 ? 0 : 255);
                 d[i] = d[i + 1] = d[i + 2] = v;
             }
             cctx.putImageData(imgData, 0, 0);
@@ -2390,7 +2429,6 @@
                     throw new Error("Could not detect spreadsheet grid lines. Please upload a crisp crop of the Excel rota table.");
                 }
 
-                // Determine how many top rows are dark headers (usually 2: day number + weekday)
                 let dataStartRow = 0;
                 for (let r = 0; r < Math.min(3, hLines.length - 1); r++) {
                     const sample = sampleCellStats(imgData, canvas.width, vLines[1], hLines[r], vLines[2], hLines[r + 1]);
@@ -2456,8 +2494,8 @@
 
                         let shiftVal = "";
 
-                        // 1. BLANK / UNDECIDED WHITE CELL -> STRICTLY LEAVE EMPTY
-                        if (bgR > 232 && bgG > 232 && bgB > 232 && inkRatio < 0.016) {
+                        // 1. TOTALLY BLANK / UNDECIDED WHITE CELL (no letters/symbols) -> STRICTLY LEAVE EMPTY
+                        if (bgR > 235 && bgG > 235 && bgB > 235 && inkRatio < 0.008) {
                             shiftVal = "";
                             blankCount++;
                         }
@@ -2513,9 +2551,9 @@
                             shiftVal = parsed || "RD";
                             detectedCount++;
                         }
-                        // 11. WHITE CELL WITH DARK TEXT (e.g. Matthew's 3PM-12AM)
-                        else if (inkRatio >= 0.016) {
-                            const cellText = await ocrCrop(canvas, worker, x0, y0, x1, y1, 3, false);
+                        // 11. WHITE CELL WITH TEXT (e.g. Matthew's italic 3PM-12AM or 18PM-02AM)
+                        else if (inkRatio >= 0.008) {
+                            const cellText = await ocrCrop(canvas, worker, x0, y0, x1, y1, 4, false);
                             shiftVal = parseShiftFromOcrText(cellText, false);
                             if (shiftVal) detectedCount++;
                             else blankCount++;
@@ -2600,7 +2638,6 @@
             const activeYear = parseInt(yearInput.value, 10);
             const targetLabel = `${monthNames[targetMonth]} ${targetYear}`;
 
-            // Extra security confirmation so data is never misplaced
             const confirmMsg = (targetMonth !== activeMonth || targetYear !== activeYear)
                 ? `🔒 Confirm Target Month:\n\nApply these draft shifts to ${targetLabel}?\n(Your calendar will automatically switch to ${targetLabel}. Blank cells will remain undecided.)`
                 : `Apply these draft shifts to ${targetLabel}?\n(Blank cells will remain undecided.)`;
@@ -2622,7 +2659,7 @@
                 Object.keys(row.shifts).forEach(dayKey => {
                     const d = parseInt(dayKey, 10);
                     const val = row.shifts[dayKey];
-                    // Strictly leave blank/undecided cells empty
+                    // Strictly leave totally blank/undecided cells empty
                     if (!val || val.trim() === "") return;
 
                     if (!targetData[d]) targetData[d] = Array(team.length).fill("");
@@ -2632,7 +2669,6 @@
 
             await db.ref(`rota_data/${targetMonthKey}`).set(targetData);
 
-            // Switch calendar view to the target month/year if different
             if (targetMonth !== activeMonth || targetYear !== activeYear) {
                 monthSelect.value = targetMonth;
                 yearInput.value = targetYear;
