@@ -1,0 +1,2594 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOOKING CALENDAR CHECK</title>
+  <meta name="description" content="Column-aware multi-screenshot booking calendar checker with embedded Blacklisted Guide, Excel-ready Available to Offer table, and List of Blacklisted panels." />
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-glow-1: rgba(56, 189, 248, 0.08);
+      --bg-glow-2: rgba(244, 63, 94, 0.06);
+      --panel: rgba(13, 20, 36, 0.92);
+      --panel-solid: #0d1424;
+      --panel-head: #111b30;
+      --surface: #131f36;
+      --surface-hover: #1a2947;
+      --border: #1f2e4a;
+      --border-strong: #2d4268;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-soft: #64748b;
+
+      --cyan: #38bdf8;
+      --blue: #3b82f6;
+      --accent-grad: linear-gradient(135deg, #0ea5e9 0%, #3b82f6 100%);
+      --accent-glow: 0 0 22px rgba(14, 165, 233, 0.35);
+
+      --ok: #10b981;
+      --ok-bg: rgba(16, 185, 129, 0.12);
+      --ok-border: rgba(16, 185, 129, 0.42);
+
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.13);
+      --warn-border: rgba(245, 158, 11, 0.45);
+
+      --danger: #f43f5e;
+      --danger-bg: rgba(244, 63, 94, 0.13);
+      --danger-border: rgba(244, 63, 94, 0.45);
+
+      --purple: #a78bfa;
+      --purple-bg: rgba(167, 139, 250, 0.14);
+      --purple-border: rgba(167, 139, 250, 0.45);
+
+      --sheet-head: #b84a0c;
+
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --radius: 14px;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #eef2f7;
+      --bg-glow-1: rgba(14, 165, 233, 0.08);
+      --bg-glow-2: rgba(244, 63, 94, 0.05);
+      --panel: #ffffff;
+      --panel-solid: #ffffff;
+      --panel-head: #f8fafc;
+      --surface: #f8fafc;
+      --surface-hover: #edf2f7;
+      --border: #d5dde9;
+      --border-strong: #b6c4d8;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --ok-bg: rgba(16, 185, 129, 0.1);
+      --ok-border: rgba(5, 150, 105, 0.36);
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(217, 119, 6, 0.4);
+      --danger-bg: rgba(244, 63, 94, 0.09);
+      --danger-border: rgba(225, 29, 72, 0.38);
+      --purple: #6d28d9;
+      --purple-bg: rgba(109, 40, 217, 0.1);
+      --purple-border: rgba(109, 40, 217, 0.35);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(900px 420px at 10% -5%, var(--bg-glow-1), transparent 60%),
+        radial-gradient(820px 380px at 95% 0%, var(--bg-glow-2), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 99px;
+      border: 2px solid transparent;
+      background-clip: padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-soft); border: 2px solid transparent; background-clip: padding-box; }
+
+    .app {
+      max-width: 1760px;
+      margin: 0 auto;
+      padding: 12px 16px 18px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #f43f5e, #0ea5e9);
+      display: grid; place-items: center;
+      font-weight: 900; font-size: 13px; letter-spacing: -0.5px; color: #fff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.25); flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 15.5px; font-weight: 800; letter-spacing: 0.7px; line-height: 1.15; }
+    .brand-sub { display: flex; align-items: center; gap: 8px; margin-top: 2px; font-size: 11.5px; color: var(--text-muted); }
+    .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 8px var(--ok); flex-shrink: 0; }
+    .topbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+      transition: background 0.14s, border-color 0.14s, transform 0.06s, box-shadow 0.15s;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--border-strong); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-sm { padding: 4px 8px; font-size: 11.2px; border-radius: 7px; }
+    .btn-primary { background: var(--accent-grad); border-color: rgba(56, 189, 248, 0.5); color: #fff; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); box-shadow: var(--accent-glow); }
+    .btn-danger { color: var(--danger); border-color: var(--danger-border); background: var(--danger-bg); }
+    .btn-danger:hover:not(:disabled) { background: rgba(244, 63, 94, 0.24); }
+    .btn-warn { color: var(--warn); border-color: var(--warn-border); background: var(--warn-bg); }
+    .btn-warn:hover:not(:disabled) { background: rgba(245, 158, 11, 0.22); }
+    .btn-ok { color: var(--ok); border-color: var(--ok-border); background: var(--ok-bg); }
+    .btn-ok:hover:not(:disabled) { background: rgba(16, 185, 129, 0.22); }
+
+    .notice {
+      display: none; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--warn-border);
+      background: var(--warn-bg); font-size: 12px;
+    }
+    .notice.show { display: flex; }
+
+    .wireframe-top {
+      display: grid;
+      grid-template-columns: minmax(290px, 0.88fr) minmax(360px, 1.32fr) minmax(290px, 0.9fr);
+      gap: 12px; align-items: stretch;
+    }
+    .action-left {
+      grid-column: 1 / 3;
+      display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(195px, 0.5fr);
+      gap: 12px; align-items: stretch;
+    }
+
+    .paste-box {
+      display: flex; flex-direction: column; justify-content: center; gap: 8px;
+      padding: 10px 14px; background: var(--panel); border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius); cursor: pointer; min-height: 76px;
+      position: relative; overflow: hidden; transition: border-color 0.16s, background 0.16s, box-shadow 0.16s;
+    }
+    .paste-box:hover, .paste-box.dragover {
+      border-color: var(--cyan); background: rgba(14, 165, 233, 0.08);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+    .paste-box.loaded { border-style: solid; border-color: rgba(56, 189, 248, 0.45); }
+    .paste-top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+    .paste-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .paste-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+      display: grid; place-items: center; color: var(--cyan); flex-shrink: 0;
+    }
+    .paste-box.loaded .paste-icon { width: 34px; height: 34px; }
+    .paste-title { font-size: 13.5px; font-weight: 800; letter-spacing: 0.25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .paste-sub { font-size: 11.4px; color: var(--text-muted); margin-top: 1px; }
+    .paste-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    .thumb-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding: 2px 1px; width: 100%; }
+    .thumb-item {
+      position: relative; width: 64px; height: 42px; border-radius: 7px;
+      border: 1.5px solid var(--border-strong); background: #050811;
+      overflow: hidden; flex-shrink: 0; cursor: pointer; transition: border-color 0.14s, transform 0.08s;
+    }
+    .thumb-item:hover { transform: translateY(-1px); border-color: var(--cyan); }
+    .thumb-item.status-pending { border-color: var(--cyan); }
+    .thumb-item.status-scanning { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
+    .thumb-item.status-done { border-color: var(--ok); }
+    .thumb-item.status-error { border-color: var(--danger); }
+    .thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-idx {
+      position: absolute; left: 3px; bottom: 2px; padding: 0 4px; border-radius: 4px;
+      background: rgba(7, 11, 20, 0.88); color: #f8fafc; font-family: var(--mono);
+      font-size: 9px; font-weight: 800; line-height: 1.35;
+    }
+    .thumb-dot { position: absolute; left: 3px; top: 3px; width: 7px; height: 7px; border-radius: 50%; border: 1px solid rgba(7, 11, 20, 0.9); }
+    .thumb-item.status-pending .thumb-dot { background: var(--cyan); }
+    .thumb-item.status-scanning .thumb-dot { background: var(--warn); }
+    .thumb-item.status-done .thumb-dot { background: var(--ok); }
+    .thumb-item.status-error .thumb-dot { background: var(--danger); }
+    .thumb-del {
+      position: absolute; right: 2px; top: 2px; width: 16px; height: 16px;
+      border-radius: 4px; border: none; background: rgba(244, 63, 94, 0.92); color: #fff;
+      font-size: 11px; font-weight: 900; line-height: 1; display: grid; place-items: center;
+      cursor: pointer; padding: 0; opacity: 0; transition: opacity 0.12s;
+    }
+    .thumb-item:hover .thumb-del, .thumb-item:focus-within .thumb-del { opacity: 1; }
+    @media (hover: none) { .thumb-del { opacity: 1; } }
+    .thumb-add {
+      width: 42px; height: 42px; border-radius: 7px; border: 1.5px dashed var(--border-strong);
+      background: var(--surface); color: var(--cyan); font-size: 19px; font-weight: 700;
+      display: grid; place-items: center; flex-shrink: 0; cursor: pointer; padding: 0;
+    }
+    .thumb-add:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.12); }
+
+    kbd {
+      font-family: var(--mono); font-size: 10.5px; padding: 1px 5px; border-radius: 4px;
+      border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+    }
+
+    .generate-btn {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 12px 18px; min-height: 76px; border-radius: var(--radius);
+      border: 1px solid rgba(56, 189, 248, 0.55); background: var(--accent-grad); color: #fff;
+      cursor: pointer; overflow: hidden; box-shadow: 0 6px 24px rgba(14, 165, 233, 0.26);
+      transition: transform 0.08s, filter 0.15s, box-shadow 0.2s;
+    }
+    .generate-btn:hover:not(:disabled) { filter: brightness(1.08); box-shadow: 0 0 28px rgba(56, 189, 248, 0.45); }
+    .generate-btn:active:not(:disabled) { transform: translateY(1px); }
+    .generate-btn:disabled { opacity: 0.65; cursor: wait; }
+    .generate-btn.pulse { animation: readyPulse 1.7s ease-in-out infinite; }
+    @keyframes readyPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55), 0 6px 24px rgba(14, 165, 233, 0.3); }
+      50% { box-shadow: 0 0 0 7px rgba(56, 189, 248, 0), 0 6px 28px rgba(56, 189, 248, 0.5); }
+    }
+    .generate-label { font-size: 15px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; display: flex; align-items: center; gap: 7px; z-index: 2; }
+    .generate-sub { font-size: 11px; opacity: 0.92; z-index: 2; font-variant-numeric: tabular-nums; text-align: center; }
+    .gen-progress { position: absolute; inset: auto 0 0 0; height: 5px; background: rgba(255, 255, 255, 0.2); z-index: 2; display: none; }
+    .generate-btn.scanning .gen-progress { display: block; }
+    .gen-progress-fill { height: 100%; width: 0%; background: #e0f2fe; transition: width 0.15s linear; }
+
+    .kpi-bar {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+      padding: 10px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); align-items: stretch;
+    }
+    .kpi {
+      position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 8px 9px 7px; border-radius: 9px; background: var(--surface);
+      border: 1.5px solid var(--border); text-align: center; cursor: pointer; user-select: none;
+      transition: background 0.14s, border-color 0.14s, box-shadow 0.15s, opacity 0.15s, transform 0.06s;
+    }
+    .kpi:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .kpi:active { transform: translateY(1px); }
+    .kpi:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+    .kpi.total { cursor: default; }
+    .kpi-bar.has-focus .kpi.total { cursor: pointer; }
+    .kpi-bar.has-focus .kpi.total:hover { border-color: var(--cyan); background: rgba(56, 189, 248, 0.09); }
+    .kpi-check {
+      position: absolute; top: 5px; right: 5px; width: 13px; height: 13px;
+      border-radius: 4px; border: 1.5px solid var(--border-strong); background: transparent;
+      display: grid; place-items: center; color: transparent;
+    }
+    .kpi.ok:hover { border-color: var(--ok-border); background: var(--ok-bg); }
+    .kpi.warn:hover { border-color: var(--warn-border); background: var(--warn-bg); }
+    .kpi.danger:hover { border-color: var(--danger-border); background: var(--danger-bg); }
+    .kpi.ok.is-selected { background: var(--ok-bg); border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok), 0 0 18px rgba(16, 185, 129, 0.25); }
+    .kpi.ok.is-selected .kpi-check { background: var(--ok); border-color: var(--ok); color: #052e16; }
+    .kpi.warn.is-selected { background: var(--warn-bg); border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn), 0 0 18px rgba(245, 158, 11, 0.25); }
+    .kpi.warn.is-selected .kpi-check { background: var(--warn); border-color: var(--warn); color: #451a03; }
+    .kpi.danger.is-selected { background: var(--danger-bg); border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger), 0 0 18px rgba(244, 63, 94, 0.28); }
+    .kpi.danger.is-selected .kpi-check { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .kpi-bar.has-focus .kpi:not(.is-selected):not(.total) { opacity: 0.6; }
+    .kpi-bar.has-focus .kpi:not(.is-selected):not(.total):hover { opacity: 1; }
+    .kpi-val { font-family: var(--mono); font-size: 18px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .kpi-lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.55px; color: var(--text-muted); margin-top: 3px; }
+    .kpi.ok .kpi-val { color: var(--ok); }
+    .kpi.warn .kpi-val { color: var(--warn); }
+    .kpi.danger .kpi-val { color: var(--danger); }
+
+    .console-grid {
+      display: grid;
+      grid-template-columns: minmax(270px, 0.8fr) minmax(420px, 1.5fr) minmax(270px, 0.8fr);
+      gap: 12px; flex: 1; min-height: 0;
+    }
+    .console-grid.focus-mode { grid-template-columns: 1fr; }
+
+    .col-panel {
+      display: flex; flex-direction: column; background: var(--panel);
+      border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+      overflow: hidden; height: calc(100vh - 196px); min-height: 480px;
+    }
+    .app.has-queue .col-panel { height: calc(100vh - 242px); }
+    .col-panel.col-guide { border-top: 2px solid var(--cyan); }
+    .col-panel.col-available { border-top: 2px solid var(--ok); }
+    .col-panel.col-available.focus-cond { border-top-color: var(--warn); }
+    .col-panel.col-blocked { border-top: 2px solid var(--danger); }
+
+    .col-header { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: var(--panel-head); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+    .col-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .col-head-actions { display: flex; align-items: center; gap: 6px; }
+    .col-title { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; display: flex; align-items: center; gap: 7px; }
+    .col-guide .col-title { color: var(--cyan); }
+    .col-available .col-title { color: var(--ok); }
+    .col-panel.col-available.focus-cond .col-title { color: var(--warn); }
+    .col-blocked .col-title { color: var(--danger); }
+    .col-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+    .search-input, .select-sm {
+      flex: 1; min-width: 110px; padding: 5px 9px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 12px; outline: none;
+    }
+    .search-input:focus, .select-sm:focus { border-color: var(--cyan); }
+
+    .chip-bar { display: flex; flex-wrap: wrap; gap: 4px; }
+    .chip {
+      padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-muted); font-size: 10.6px; font-weight: 700;
+      cursor: pointer; transition: all 0.14s; white-space: nowrap;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-strong); }
+    .chip.active { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.55); color: var(--cyan); }
+    .chip.cat-chip.active { background: var(--purple-bg); border-color: var(--purple-border); color: var(--purple); }
+    .col-available .chip.active:not(.cat-chip) { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+    .col-blocked .chip.active:not(.cat-chip) { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+
+    .col-scroll { flex: 1; overflow-y: auto; padding: 10px 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .col-available .col-scroll.excel-mode { padding: 10px; gap: 6px; }
+
+    .excel-table-wrap {
+      border: 1px solid #000000; border-radius: 4px; background: #ffffff;
+      overflow: auto; max-height: 100%; flex: 1; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+    .excel-table {
+      width: 100%; min-width: 920px; border-collapse: collapse;
+      font-family: Calibri, "Segoe UI", Arial, sans-serif; font-size: 12px;
+      color: #000000; background: #ffffff; table-layout: auto;
+    }
+    .excel-table thead th {
+      position: sticky; top: 0; z-index: 3; background: var(--sheet-head); color: #ffffff;
+      font-weight: 600; font-size: 11.8px; text-align: center; padding: 5px 8px;
+      border: 1px solid #000000; border-top: none; letter-spacing: 0.15px; white-space: nowrap;
+    }
+    .excel-table tbody td {
+      padding: 4px 8px; border: 1px solid #000000; background: #ffffff; color: #000000;
+      vertical-align: middle; line-height: 1.3; outline: none; position: relative;
+    }
+    .excel-table tbody tr:hover td { background: #f8fafc; }
+    .excel-table tbody tr.active td { background: #e0f2fe; }
+    .excel-table tbody td[contenteditable="true"]:focus { background: #fef9c3; box-shadow: inset 0 0 0 2px #0ea5e9; z-index: 2; }
+
+    .excel-table .col-zone { text-align: center; white-space: nowrap; width: 62px; }
+    .excel-table .col-ko { text-align: center; white-space: nowrap; width: 52px; font-variant-numeric: tabular-nums; }
+    .excel-table .col-event { text-align: left; min-width: 245px; word-break: break-word; }
+    .excel-table .col-country { text-align: left; min-width: 128px; font-weight: 600; word-break: break-word; }
+    .excel-table .col-tournament { text-align: left; min-width: 170px; word-break: break-word; }
+    .excel-table .col-avail { text-align: center; width: 88px; white-space: nowrap; font-weight: 700; }
+    .excel-table tbody td.col-avail.avail-yes { color: #065f46; background: #ecfdf5; }
+    .excel-table tbody td.col-avail.avail-cond { color: #92400e; background: #fffbeb; }
+    .excel-table tbody td.col-avail.avail-no { color: #9f1239; background: #fff1f2; }
+    .excel-table .col-notes { text-align: left; min-width: 195px; padding-right: 92px; word-break: break-word; }
+    .excel-table tbody tr.is-cond td.col-notes { color: #9a3412; font-weight: 600; }
+
+    .row-hover-tools {
+      position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+      display: flex; align-items: center; gap: 4px; opacity: 0; pointer-events: none;
+      transition: opacity 0.12s; background: inherit; padding-left: 4px;
+    }
+    .excel-table tbody tr:hover .row-hover-tools,
+    .excel-table tbody tr:focus-within .row-hover-tools { opacity: 1; pointer-events: auto; }
+    @media (hover: none) { .row-hover-tools { opacity: 1; pointer-events: auto; } }
+
+    .shot-mini-tag {
+      font-family: var(--mono); font-size: 9.5px; font-weight: 700; color: #475569;
+      background: #e2e8f0; border-radius: 3px; padding: 1px 4px; line-height: 1.3;
+    }
+    .sheet-action-btn {
+      border: 1px solid #cbd5e1; background: #f1f5f9; color: #334155;
+      border-radius: 4px; font-size: 10px; font-weight: 700; padding: 1px 5px; cursor: pointer; line-height: 1.3;
+    }
+    .sheet-action-btn:hover { background: #e2e8f0; color: #0f172a; }
+    .sheet-action-btn.flag { color: #be123c; border-color: #fda4af; background: #fff1f2; }
+    .sheet-action-btn.flag:hover { background: #ffe4e6; }
+
+    .excel-hint { font-size: 10.6px; color: var(--text-soft); padding: 0 2px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 999px;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase;
+      white-space: nowrap; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text-muted); font-variant-numeric: tabular-nums;
+    }
+    .badge.danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+    .badge.warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+    .badge.ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+    .badge.cyan { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.4); color: var(--cyan); }
+    .badge.cat { background: var(--purple-bg); border-color: var(--purple-border); color: var(--purple); }
+    .badge.hit { background: var(--danger); border-color: var(--danger); color: #fff; box-shadow: 0 0 10px rgba(244, 63, 94, 0.45); }
+    .badge.hit-warn { background: var(--warn); border-color: var(--warn); color: #0b1120; }
+
+    .guide-section-label {
+      display: flex; align-items: center; justify-content: space-between; font-size: 10.5px;
+      font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: var(--text-soft);
+      padding: 6px 4px 2px; border-bottom: 1px dashed var(--border); margin-top: 2px;
+    }
+    .guide-group { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; flex-shrink: 0; }
+    .guide-group.has-hit { border-color: var(--danger-border); }
+    .guide-group-head {
+      width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; background: rgba(255, 255, 255, 0.02); border: none;
+      border-bottom: 1px solid var(--border); cursor: pointer; text-align: left;
+    }
+    .guide-group.collapsed .guide-group-head { border-bottom-color: transparent; }
+    .guide-group.collapsed .guide-items { display: none; }
+    .guide-group-name { font-size: 12px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 6px; }
+    .guide-caret { font-size: 10px; color: var(--text-soft); transition: transform 0.14s; }
+    .guide-group.collapsed .guide-caret { transform: rotate(-90deg); }
+    .guide-items { display: flex; flex-direction: column; }
+    .guide-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+      padding: 6px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); font-size: 11.8px;
+    }
+    .guide-row:last-child { border-bottom: none; }
+    .guide-row.is-hit { background: var(--danger-bg); }
+    .guide-row.is-hit-warn { background: var(--warn-bg); }
+    .guide-row.flash { animation: rowFlash 1.5s ease-out; }
+    @keyframes rowFlash {
+      0% { background: rgba(56, 189, 248, 0.45); outline: 2px solid var(--cyan); outline-offset: -2px; }
+      100% { outline: 2px solid transparent; outline-offset: -2px; }
+    }
+    .guide-row-main { min-width: 0; flex: 1; }
+    .guide-row-title { font-weight: 700; color: var(--text); word-break: break-word; }
+    .guide-row-sub { font-size: 10.8px; color: var(--text-muted); margin-top: 1px; }
+
+    .lineup-group { border: 1px solid var(--border); border-radius: 10px; background: var(--surface); overflow: hidden; flex-shrink: 0; }
+    .lineup-group.is-blocked { border-color: var(--danger-border); }
+    .lineup-items { display: flex; flex-direction: column; }
+    .lineup-row {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+      padding: 7px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.08); font-size: 11.8px;
+    }
+    .lineup-row:last-child { border-bottom: none; }
+    .lineup-row.is-blocked { cursor: pointer; }
+    .lineup-row.is-blocked:hover { background: var(--danger-bg); }
+    .lineup-row.active { outline: 2px solid var(--cyan); outline-offset: -2px; }
+    .lineup-row-main { min-width: 0; flex: 1; }
+    .lineup-row-title { font-weight: 700; color: var(--text); word-break: break-word; line-height: 1.35; }
+    .lineup-row-meta { font-weight: 500; color: var(--text-soft); font-size: 10.5px; white-space: nowrap; }
+    .lineup-row-sub { font-size: 10.8px; color: var(--danger); margin-top: 2px; word-break: break-word; line-height: 1.3; }
+    .lineup-row-raw { font-size: 10.6px; color: var(--text-soft); margin-top: 2px; word-break: break-word; line-height: 1.3; }
+    .lineup-row-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+    .lineup-micro-actions { display: flex; align-items: center; gap: 8px; padding-right: 2px; }
+    .micro-btn { background: none; border: none; padding: 0; font-size: 10px; font-weight: 700; color: var(--text-soft); cursor: pointer; }
+    .micro-btn:hover { color: var(--text); text-decoration: underline; }
+    .micro-btn.allow:hover { color: var(--ok); }
+
+    .empty-state {
+      margin: auto 0; padding: 32px 18px; text-align: center; border: 1px dashed var(--border-strong);
+      border-radius: 12px; color: var(--text-muted); font-size: 12.5px;
+    }
+    .empty-state strong { display: block; color: var(--text); font-size: 13.5px; margin-bottom: 5px; }
+    .empty-icon { font-size: 24px; margin-bottom: 8px; opacity: 0.7; }
+
+    .footer-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--text-soft); padding: 0 4px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.72); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 18px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(1180px, 100%); max-height: 90vh; display: flex; flex-direction: column;
+      background: var(--panel-solid); border: 1px solid var(--border-strong); border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55); overflow: hidden;
+    }
+    .modal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; background: var(--panel-head); border-bottom: 1px solid var(--border); }
+    .modal-head h2 { margin: 0; font-size: 14px; font-weight: 800; letter-spacing: 0.4px; }
+    .modal-body { padding: 14px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+
+    .inspector-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .itab {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+      font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .itab:hover { color: var(--text); border-color: var(--border-strong); }
+    .itab.active { background: rgba(56, 189, 248, 0.15); border-color: var(--cyan); color: var(--cyan); }
+    .itab-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .itab-dot.pending { background: var(--cyan); }
+    .itab-dot.scanning { background: var(--warn); }
+    .itab-dot.done { background: var(--ok); }
+    .itab-dot.error { background: var(--danger); }
+
+    .inspector-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+    .canvas-shell { border: 1px solid var(--border); border-radius: 10px; background: #04070e; overflow: auto; max-height: 500px; display: grid; place-items: center; min-height: 240px; }
+    #previewCanvas { display: block; width: 100%; height: auto; }
+    .canvas-shell.actual #previewCanvas { width: auto; max-width: none; }
+    .ocr-textarea {
+      width: 100%; min-height: 280px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-family: var(--mono); font-size: 12px;
+      line-height: 1.5; padding: 10px 12px; resize: vertical; outline: none;
+    }
+    .ocr-textarea:focus { border-color: var(--cyan); }
+    .toggles-row { display: flex; flex-wrap: wrap; gap: 10px 14px; font-size: 11.8px; color: var(--text-muted); }
+    .toggle-lbl { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; user-select: none; }
+
+    .manage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+    .form-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 13px; display: flex; flex-direction: column; gap: 9px; }
+    .form-card h3 { margin: 0; font-size: 13px; font-weight: 800; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .input { padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 12.5px; outline: none; }
+    .input:focus { border-color: var(--cyan); }
+    .manage-table-wrap { border: 1px solid var(--border); border-radius: 10px; overflow: auto; max-height: 260px; }
+    .manage-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .manage-table th {
+      position: sticky; top: 0; background: var(--panel-head); color: var(--text-muted);
+      text-align: left; padding: 7px 10px; font-size: 10.5px; text-transform: uppercase;
+      letter-spacing: 0.5px; border-bottom: 1px solid var(--border);
+    }
+    .manage-table td { padding: 6px 10px; border-bottom: 1px solid rgba(148, 163, 184, 0.1); vertical-align: middle; }
+    .manage-table tr:last-child td { border-bottom: none; }
+
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: var(--panel-head);
+      border: 1px solid var(--cyan); color: var(--text); padding: 8px 13px; border-radius: 10px;
+      font-size: 12px; font-weight: 600; box-shadow: var(--shadow); opacity: 0;
+      pointer-events: none; transform: translateY(8px); transition: opacity 0.18s, transform 0.18s; z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 1220px) {
+      .wireframe-top { grid-template-columns: 1fr; }
+      .action-left { grid-column: auto; grid-template-columns: 1fr 220px; }
+      .console-grid { grid-template-columns: 1fr; }
+      .col-panel, .app.has-queue .col-panel { height: 540px; }
+      .console-grid.focus-mode .col-panel { height: auto; max-height: 75vh; }
+      .inspector-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 680px) {
+      .action-left { grid-template-columns: 1fr; }
+      .kpi-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">BC</div>
+        <div>
+          <h1>BOOKING CALENDAR CHECK</h1>
+          <div class="brand-sub">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="ruleCountSummary">Loading rules...</span>
+            <span>·</span>
+            <span id="statusBanner">Ready</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <select id="sportFilter" class="select-sm" style="flex:0 0 auto; min-width:138px;" aria-label="Sport filter">
+          <option value="ALL">Sport: All (Safest)</option>
+          <option value="SOCCER">Sport: Soccer</option>
+          <option value="BASKETBALL">Sport: Basketball</option>
+          <option value="OTHER">Sport: Other</option>
+        </select>
+        <button class="btn" id="btnSample" type="button" title="Load a sample matching your screenshot layout">Try Sample</button>
+        <button class="btn" id="btnOpenInspector" type="button">Paste Text / Inspect</button>
+        <button class="btn" id="btnCopyFull" type="button" disabled>Copy Report</button>
+        <button class="btn" id="btnOpenManage" type="button">Manage Rules</button>
+        <button class="btn" id="btnTheme" type="button">Light</button>
+      </div>
+    </header>
+
+    <div class="notice" id="offlineNotice">
+      <span id="offlineNoticeText">OCR engine could not load (offline or blocked CDN). Click <b>Paste Text / Inspect</b> to paste text directly and check instantly.</span>
+      <button class="btn btn-sm" id="btnDismissNotice" type="button">Dismiss</button>
+    </div>
+
+    <section class="wireframe-top" aria-label="Screenshot queue controls and scan summary">
+      <div class="action-left">
+        <div class="paste-box" id="pasteBox" tabindex="0" role="button" aria-label="Paste, drop, or select multiple screenshots">
+          <div class="paste-top-row">
+            <div class="paste-left">
+              <div class="paste-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+              </div>
+              <div style="min-width:0;">
+                <div class="paste-title" id="pasteTitle">Paste Screenshots</div>
+                <div class="paste-sub" id="pasteSub">Press <kbd>Ctrl</kbd>+<kbd>V</kbd> repeatedly — auto-reads KO · Fixture · Category/Country · Tournament</div>
+              </div>
+            </div>
+            <div class="paste-actions">
+              <button class="btn btn-sm hidden" id="btnQuickInspect" type="button">Inspect</button>
+              <button class="btn btn-sm btn-danger hidden" id="btnClear" type="button">Clear All</button>
+            </div>
+          </div>
+          <div class="thumb-strip hidden" id="thumbStrip" aria-label="Queued screenshots"></div>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" multiple class="hidden" />
+
+        <button class="generate-btn" id="btnGenerate" type="button" title="Run gridline-aware OCR on new screenshots & cross-check (Ctrl+Enter)">
+          <span class="generate-label" id="genLabel">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            Generate
+          </span>
+          <span class="generate-sub" id="genSub">Cross-check screenshots</span>
+          <div class="gen-progress"><div class="gen-progress-fill" id="genProgressFill"></div></div>
+        </button>
+      </div>
+
+      <div class="kpi-bar" id="kpiBar" aria-label="Scan counters and single-view toggles">
+        <button class="kpi total" id="kpiBtnTotal" type="button" title="Click to return to default 3-column view">
+          <div class="kpi-val" id="kpiTotal">0</div>
+          <div class="kpi-lbl">Scanned</div>
+        </button>
+        <button class="kpi ok" id="kpiBtnClean" type="button" aria-pressed="false" title="Show only Available games (click again to reset)">
+          <span class="kpi-check" aria-hidden="true">
+            <svg width="8" height="8" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6.5 4.8 9.2 10 3"/></svg>
+          </span>
+          <div class="kpi-val" id="kpiClean">0</div>
+          <div class="kpi-lbl">Available</div>
+        </button>
+        <button class="kpi warn" id="kpiBtnCond" type="button" aria-pressed="false" title="Show only Conditional games (click again to reset)">
+          <span class="kpi-check" aria-hidden="true">
+            <svg width="8" height="8" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6.5 4.8 9.2 10 3"/></svg>
+          </span>
+          <div class="kpi-val" id="kpiCond">0</div>
+          <div class="kpi-lbl">Conditional</div>
+        </button>
+        <button class="kpi danger" id="kpiBtnBlocked" type="button" aria-pressed="false" title="Show only Blacklisted games (click again to reset)">
+          <span class="kpi-check" aria-hidden="true">
+            <svg width="8" height="8" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="2 6.5 4.8 9.2 10 3"/></svg>
+          </span>
+          <div class="kpi-val" id="kpiBlocked">0</div>
+          <div class="kpi-lbl">Blacklisted</div>
+        </button>
+      </div>
+    </section>
+
+    <main class="console-grid" id="consoleGrid">
+      <!-- COLUMN 1: Blacklisted Guide -->
+      <section class="col-panel col-guide" id="colGuide" aria-label="Blacklisted Guide">
+        <div class="col-header">
+          <div class="col-title-row">
+            <h2 class="col-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              Blacklisted Guide
+            </h2>
+            <button class="btn btn-sm" id="btnToggleGroups" type="button">Collapse</button>
+          </div>
+          <div class="col-controls">
+            <input type="search" class="search-input" id="guideSearch" placeholder="Search country or tournament..." />
+          </div>
+          <div class="chip-bar" id="guideChips">
+            <button class="chip active" data-guide-filter="all" type="button">All (<span id="cntGuideAll">0</span>)</button>
+            <button class="chip" data-guide-filter="countries" type="button">Countries (<span id="cntGuideCountries">0</span>)</button>
+            <button class="chip" data-guide-filter="soccer" type="button">Soccer (<span id="cntGuideSoccer">0</span>)</button>
+            <button class="chip" data-guide-filter="hits" type="button">Hits (<span id="cntGuideHits">0</span>)</button>
+          </div>
+        </div>
+        <div class="col-scroll" id="guideList"></div>
+      </section>
+
+      <!-- COLUMN 2: Available to Offer -->
+      <section class="col-panel col-available" id="colAvailable" aria-label="Available to Offer">
+        <div class="col-header">
+          <div class="col-title-row">
+            <h2 class="col-title">
+              <svg id="availIconClean" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+              <svg id="availIconCond" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              <span id="availableTitleText">Available to Offer</span>
+            </h2>
+            <div class="col-head-actions">
+              <button class="btn btn-sm hidden" id="btnExitFocusAvail" type="button">Show All</button>
+              <button class="btn btn-sm btn-ok" id="btnCopyAvailable" type="button" disabled>Copy List</button>
+            </div>
+          </div>
+          <div class="col-controls">
+            <input type="search" class="search-input" id="availSearch" placeholder="Filter bookable events..." />
+            <select id="zoneSelect" class="select-sm" style="flex:0 0 auto; min-width:86px; max-width:96px;" title="Timezone label placed in ZONE column" aria-label="Timezone">
+              <option value="GMT+8">GMT+8</option>
+              <option value="GMT+9">GMT+9</option>
+              <option value="GMT+7">GMT+7</option>
+              <option value="GMT+6">GMT+6</option>
+              <option value="GMT+5:30">GMT+5:30</option>
+              <option value="GMT+4">GMT+4</option>
+              <option value="GMT+3">GMT+3</option>
+              <option value="GMT+2">GMT+2</option>
+              <option value="GMT+1">GMT+1</option>
+              <option value="GMT+0">GMT+0</option>
+              <option value="UTC">UTC</option>
+              <option value="GMT-4">GMT-4</option>
+              <option value="GMT-5">GMT-5</option>
+              <option value="GMT-8">GMT-8</option>
+            </select>
+          </div>
+          <div class="chip-bar" id="availChips">
+            <button class="chip active" data-avail-filter="all" type="button">All (<span id="cntAvailAll">0</span>)</button>
+            <button class="chip" data-avail-filter="clean" type="button">Clean (<span id="cntAvailClean">0</span>)</button>
+            <button class="chip" data-avail-filter="cond" type="button">Conditional (<span id="cntAvailCond">0</span>)</button>
+            <button class="chip cat-chip" data-avail-filter="U19" type="button">U19 (<span id="cntAvailU19">0</span>)</button>
+            <button class="chip cat-chip" data-avail-filter="U20" type="button">U20 (<span id="cntAvailU20">0</span>)</button>
+            <button class="chip cat-chip" data-avail-filter="U21" type="button">U21 (<span id="cntAvailU21">0</span>)</button>
+            <button class="chip cat-chip" data-avail-filter="Women" type="button">Women (<span id="cntAvailWomen">0</span>)</button>
+            <button class="chip cat-chip" data-avail-filter="Reserves" type="button">Reserves (<span id="cntAvailReserves">0</span>)</button>
+          </div>
+        </div>
+        <div class="col-scroll excel-mode" id="availableList">
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">✓</div>
+            <strong>No events generated yet</strong>
+            Paste screenshots above and click <b>Generate</b>. The scanner detects the exact vertical table borders to log <b>KO</b>, <b>Event Name (Home vs Away)</b>, <b>Category / Country</b>, and <b>Tournament</b> with zero dropped teams.
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMN 3: List of Blacklisted -->
+      <section class="col-panel col-blocked" id="colBlocked" aria-label="List of Blacklisted">
+        <div class="col-header">
+          <div class="col-title-row">
+            <h2 class="col-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+              <span id="blockedTitleText">List of Blacklisted</span>
+            </h2>
+            <div class="col-head-actions">
+              <button class="btn btn-sm hidden" id="btnExitFocusBlocked" type="button">Show All</button>
+              <button class="btn btn-sm btn-danger" id="btnCopyBlocked" type="button" disabled>Copy List</button>
+            </div>
+          </div>
+          <div class="col-controls">
+            <input type="search" class="search-input" id="blockedSearch" placeholder="Filter flagged events..." />
+          </div>
+          <div class="chip-bar" id="blockedChips">
+            <button class="chip active" data-blocked-filter="all" type="button">All (<span id="cntBlockedAll">0</span>)</button>
+            <button class="chip" data-blocked-filter="soccer" type="button">Soccer (<span id="cntBlockedSoccer">0</span>)</button>
+            <button class="chip" data-blocked-filter="country" type="button">Country (<span id="cntBlockedCountry">0</span>)</button>
+            <button class="chip cat-chip" data-blocked-filter="U19" type="button">U19 (<span id="cntBlockedU19">0</span>)</button>
+            <button class="chip cat-chip" data-blocked-filter="U20" type="button">U20 (<span id="cntBlockedU20">0</span>)</button>
+            <button class="chip cat-chip" data-blocked-filter="U21" type="button">U21 (<span id="cntBlockedU21">0</span>)</button>
+            <button class="chip cat-chip" data-blocked-filter="Women" type="button">Women (<span id="cntBlockedWomen">0</span>)</button>
+            <button class="chip cat-chip" data-blocked-filter="Reserves" type="button">Reserves (<span id="cntBlockedReserves">0</span>)</button>
+          </div>
+        </div>
+        <div class="col-scroll" id="blockedList">
+          <div class="empty-state">
+            <div class="empty-icon" aria-hidden="true">⊘</div>
+            <strong>Zero blocked events yet</strong>
+            Cross-checked events marked <b>DO NOT OFFER</b> will be listed here and linked to the <b>Blacklisted Guide</b>.
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-strip">
+      <span>100% client-side gridline-aware OCR (Tesseract.js v5) — reads exact table dividers so Home, Away, Country, and Tournament never shift.</span>
+      <span id="noiseNote">Always double-check tiny or stylized screenshot fonts visually.</span>
+    </footer>
+  </div>
+
+  <!-- MODAL 1: Multi-Screenshot & OCR Inspector -->
+  <div class="modal-backdrop" id="inspectorModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="inspectorTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="inspectorTitle">Screenshot &amp; OCR Inspector</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+          <button class="btn btn-sm" id="btnZoomToggle" type="button" disabled>Actual Size</button>
+          <button class="btn btn-sm" id="btnRescanShot" type="button" disabled>Re-Scan This</button>
+          <button class="btn btn-sm" id="btnRescanAll" type="button" disabled>Re-Scan All</button>
+          <button class="btn btn-sm btn-danger" id="btnRemoveShot" type="button" disabled>Remove Image</button>
+          <button class="btn btn-sm" id="btnCloseInspector" type="button">Close</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="inspector-tabs" id="inspectorTabs"></div>
+
+        <div class="toggles-row">
+          <label class="toggle-lbl"><input type="checkbox" id="chkColumnCrop" checked /> Auto-crop Sport &amp; Products icon columns (recommended)</label>
+          <label class="toggle-lbl"><input type="checkbox" id="chkEnhance" checked /> Auto-enhance &amp; upscale</label>
+          <label class="toggle-lbl"><input type="checkbox" id="chkAutoInvert" checked /> Auto-invert dark screenshots</label>
+          <label class="toggle-lbl"><input type="checkbox" id="chkForceInvert" /> Force invert</label>
+          <label class="toggle-lbl"><input type="checkbox" id="chkShowBoxes" checked /> Show boxes &amp; detected column lines</label>
+          <label class="toggle-lbl"><input type="checkbox" id="chkStrictGeneric" /> Flag generic names w/o country</label>
+          <label class="toggle-lbl"><input type="checkbox" id="chkDedupeShots" checked /> Skip overlap duplicates</label>
+        </div>
+
+        <div class="inspector-grid">
+          <div class="canvas-shell" id="canvasShell">
+            <canvas id="previewCanvas" class="hidden"></canvas>
+            <div id="canvasEmptyMsg" style="color:var(--text-soft); font-size:12.5px; padding:24px; text-align:center;">
+              Select a screenshot tab above, press <kbd>Ctrl</kbd>+<kbd>V</kbd> to add screenshots, or edit structured tab-separated text on the right.
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span id="inspectorTextLabel" style="font-size:11.5px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px;">Extracted OCR (Time ⇥ Fixture ⇥ Country ⇥ Tournament)</span>
+              <span id="inspectorImgMeta" style="font-size:11px; color:var(--text-soft); font-family:var(--mono);"></span>
+            </div>
+            <textarea class="ocr-textarea" id="rawText" placeholder="One event per line — tab-separated as: Time[TAB]Fixture[TAB]Category/Country[TAB]Tournament"></textarea>
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button class="btn" id="btnInspectorClearText" type="button">Clear Text</button>
+              <button class="btn btn-primary" id="btnInspectorGenerate" type="button">Apply &amp; Generate</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Manage Rules -->
+  <div class="modal-backdrop" id="manageModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="manageTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="manageTitle">Manage Blacklist &amp; Country Rules</h2>
+        <button class="btn btn-sm" id="btnCloseManage" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="manage-grid">
+          <form class="form-card" id="formAddCountry">
+            <h3>Add Country Rule</h3>
+            <div class="field"><label for="newCountrySport">Sport</label><input class="input" id="newCountrySport" type="text" value="All sports" required /></div>
+            <div class="field"><label for="newCountryName">Country</label><input class="input" id="newCountryName" type="text" required placeholder="e.g. Belarus" /></div>
+            <div class="field"><label for="newCountryRule">Policy / Action</label><input class="input" id="newCountryRule" type="text" required placeholder="e.g. Remove all offer" /></div>
+            <div class="field">
+              <label for="newCountrySeverity">Rule Type</label>
+              <select class="input" id="newCountrySeverity">
+                <option value="critical">Remove All Offer (Blacklist)</option>
+                <option value="warning">Conditional (Live only / Top tier / Soccer only)</option>
+                <option value="info">Exception Reminder (e.g. specific league ban)</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" type="submit">Add Country Rule</button>
+          </form>
+
+          <form class="form-card" id="formAddSoccer">
+            <h3>Add Blacklisted Soccer Tournament</h3>
+            <div class="field"><label for="newSoccerCountry">Country / Category</label><input class="input" id="newSoccerCountry" type="text" required placeholder="e.g. Vietnam" /></div>
+            <div class="field"><label for="newSoccerTournament">Tournament Name</label><input class="input" id="newSoccerTournament" type="text" required placeholder="e.g. U17 League (or 'all tournaments')" /></div>
+            <label class="toggle-lbl" style="font-size:11.8px; color:var(--text-muted); margin-top:2px;"><input type="checkbox" id="newSoccerGeneric" /> Generic name (require matching country context)</label>
+            <button class="btn btn-primary" type="submit" style="margin-top:auto;">Add Soccer Entry</button>
+          </form>
+
+          <div class="form-card">
+            <h3>Sync &amp; Backup (JSON)</h3>
+            <p style="margin:0; font-size:12px; color:var(--text-muted);">Changes save automatically in this browser (<code>localStorage</code>). Export JSON to share updates with your team.</p>
+            <div style="display:flex; flex-wrap:wrap; gap:7px;">
+              <button class="btn btn-primary" id="btnExportJson" type="button">Export JSON</button>
+              <button class="btn" id="btnImportJson" type="button">Import JSON</button>
+              <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden" />
+            </div>
+            <hr style="border:none; border-top:1px solid var(--border); width:100%; margin:2px 0;" />
+            <button class="btn btn-danger" id="btnResetDefaults" type="button">Reset to Default Lists</button>
+            <div id="manageMsg" style="font-size:11.5px; color:var(--text-muted);"></div>
+          </div>
+        </div>
+
+        <div class="manage-grid">
+          <div>
+            <h3 style="margin:0 0 6px; font-size:12.5px;">Country Rules (<span id="mCountCountry">0</span>)</h3>
+            <div class="manage-table-wrap"><table class="manage-table"><thead><tr><th>Country</th><th>Rule</th><th style="width:72px;">Remove</th></tr></thead><tbody id="manageCountryTbody"></tbody></table></div>
+          </div>
+          <div>
+            <h3 style="margin:0 0 6px; font-size:12.5px;">Soccer Blacklist (<span id="mCountSoccer">0</span>)</h3>
+            <div class="manage-table-wrap"><table class="manage-table"><thead><tr><th>Country</th><th>Tournament</th><th style="width:72px;">Remove</th></tr></thead><tbody id="manageSoccerTbody"></tbody></table></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'bcc_rules_v2';
+      const THEME_KEY = 'bcc_theme_v2';
+      const ZONE_KEY = 'bcc_zone_v1';
+      const SPECIAL_CATEGORIES = ['U19', 'U20', 'U21', 'Women', 'Reserves'];
+
+      const DEFAULT_COUNTRY_RULES = [
+        { id: 'c-afghanistan', sport: 'All sports', country: 'Afghanistan', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-armenia', sport: 'All sports', country: 'Armenia', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-bangladesh', sport: 'All sports', country: 'Bangladesh', action: 'Do not offer pre-match/ live only', severity: 'warning' },
+        { id: 'c-cambodia', sport: 'All sports', country: 'Cambodia', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-georgia', sport: 'All sports', country: 'Georgia', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-ghana', sport: 'All sports', country: 'Ghana', action: 'Do not offer pre-match/ live only', severity: 'warning' },
+        { id: 'c-indonesia', sport: 'All sports', country: 'Indonesia', action: 'Live - remove all except top tier soccer', severity: 'warning' },
+        { id: 'c-israel', sport: 'All sports', country: 'Israel', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-jordan', sport: 'All sports', country: 'Jordan', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-kazakhstan', sport: 'All sports', country: 'Kazakhstan', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-kenya', sport: 'All sports', country: 'Kenya', action: 'Offer only soccer', severity: 'warning', soccerOnly: true },
+        { id: 'c-kyrgyzstan', sport: 'All sports', country: 'Kyrgyzstan', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-malaysia', sport: 'All sports', country: 'Malaysia', action: 'Offer only soccer', severity: 'warning', soccerOnly: true },
+        { id: 'c-mongolia', sport: 'All sports', country: 'Mongolia', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-montenegro', sport: 'All sports', country: 'Montenegro', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-myanmar', sport: 'All sports', country: 'Myanmar', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-north-korea', sport: 'All sports', country: 'North Korea', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-north-macedonia', sport: 'All sports', country: 'North Macedonia', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-philippines', sport: 'Basketball', country: 'Philippines', action: 'Offer all sports except BK Philippines MPBL.', severity: 'info', special: 'mpbl' },
+        { id: 'c-russia', sport: 'All sports', country: 'Russia', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-serbia', sport: 'All sports', country: 'Serbia', action: 'Remove all except top tier soccer', severity: 'warning' },
+        { id: 'c-syria', sport: 'All sports', country: 'Syria', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-tajikistan', sport: 'All sports', country: 'Tajikistan', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-thailand', sport: 'All sports', country: 'Thailand', action: 'Offer only soccer', severity: 'warning', soccerOnly: true },
+        { id: 'c-turkmenistan', sport: 'All sports', country: 'Turkmenistan', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-ukraine', sport: 'All sports', country: 'Ukraine', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-uzbekistan', sport: 'All sports', country: 'Uzbekistan', action: 'Remove all offer', severity: 'critical' },
+        { id: 'c-vietnam', sport: 'All sports', country: 'Vietnam', action: 'Remove all except top tier soccer', severity: 'warning' }
+      ];
+
+      const DEFAULT_SOCCER_BLACKLIST = [
+        { id: 's-1', country: 'Albania', tournament: 'all tournaments', generic: false, allTournaments: true },
+        { id: 's-2', country: 'Indonesia', tournament: 'Liga 4', generic: false },
+        { id: 's-3', country: 'Indonesia', tournament: 'Liga Nusantara', generic: false },
+        { id: 's-4', country: 'North Macedonia', tournament: 'all tournaments', generic: false, allTournaments: true },
+        { id: 's-5', country: 'Montenegro', tournament: 'all tournaments', generic: false, allTournaments: true },
+        { id: 's-6', country: 'Bulgaria', tournament: 'AFL Cup', generic: false },
+        { id: 's-7', country: 'Bulgaria', tournament: 'Cup of Bulgaria, Women', generic: false },
+        { id: 's-8', country: 'Bulgaria', tournament: 'Elite U19', generic: true },
+        { id: 's-9', country: 'Bulgaria', tournament: 'OFG Sofia', generic: false },
+        { id: 's-10', country: 'Bulgaria', tournament: 'Region Leagues', generic: true },
+        { id: 's-11', country: 'Bulgaria', tournament: 'Treta Liga, Group North East', generic: false },
+        { id: 's-12', country: 'Bulgaria', tournament: 'Treta Liga, Group North West', generic: false },
+        { id: 's-13', country: 'Bulgaria', tournament: 'Treta Liga, Group South East', generic: false },
+        { id: 's-14', country: 'Bulgaria', tournament: 'Treta Liga, Group South West', generic: false },
+        { id: 's-15', country: 'Bulgaria', tournament: 'Treta Liga, Playoffs', generic: false },
+        { id: 's-16', country: 'Bulgaria', tournament: 'U17 Premier Reserve League', generic: true },
+        { id: 's-17', country: 'Bulgaria', tournament: 'U18 Cup of Bulgaria', generic: false },
+        { id: 's-18', country: 'Bulgaria', tournament: 'U19 Cup of Bulgaria', generic: false },
+        { id: 's-19', country: 'Bulgaria', tournament: 'U19 League Varna Region', generic: false },
+        { id: 's-20', country: 'Bulgaria', tournament: 'U20 League', generic: true },
+        { id: 's-21', country: 'Bulgaria', tournament: 'U21 League', generic: true },
+        { id: 's-22', country: 'Bulgaria', tournament: 'U21 League, Championship Round', generic: true },
+        { id: 's-23', country: 'Bulgaria', tournament: 'U21 League, Relegation Round', generic: true },
+        { id: 's-24', country: 'Croatia', tournament: 'Croatia Youth Cup', generic: false },
+        { id: 's-25', country: 'Croatia', tournament: 'U18 League', generic: true },
+        { id: 's-26', country: 'Croatia', tournament: 'U19 Prva NL Juniori', generic: false },
+        { id: 's-27', country: 'Ethiopia', tournament: 'Premier League, Women', generic: true },
+        { id: 's-28', country: 'Georgia', tournament: 'Erovnuli Liga 2', generic: false },
+        { id: 's-29', country: 'Georgia', tournament: 'Erovnuli Liga 2, Rel/Prom Playof', generic: false },
+        { id: 's-30', country: 'Georgia', tournament: 'Georgia Cup, Women', generic: false },
+        { id: 's-31', country: 'Georgia', tournament: 'National League 3', generic: true },
+        { id: 's-32', country: 'Georgia', tournament: 'National League 4', generic: true },
+        { id: 's-33', country: 'Georgia', tournament: 'National Reserve Liga', generic: true },
+        { id: 's-34', country: 'Georgia', tournament: 'U19 Soccer League', generic: true },
+        { id: 's-35', country: 'Georgia', tournament: 'Womens League', generic: true },
+        { id: 's-36', country: 'Georgia', tournament: 'Womens League 2', generic: true },
+        { id: 's-37', country: 'Greece', tournament: 'Cup EPS (Thessalia zone)', generic: false },
+        { id: 's-38', country: 'Greece', tournament: 'Cup EPS Achaias', generic: false },
+        { id: 's-39', country: 'Greece', tournament: 'Cup EPSA (Athens zone)', generic: false },
+        { id: 's-40', country: 'Greece', tournament: 'Cup EPSANA (East Attica zone)', generic: false },
+        { id: 's-41', country: 'Greece', tournament: 'Cup EPSDA (West Attika zone)', generic: false },
+        { id: 's-42', country: 'Greece', tournament: 'Cup EPSI (Creta zone)', generic: false },
+        { id: 's-43', country: 'Greece', tournament: 'Cup EPSM', generic: false },
+        { id: 's-44', country: 'Greece', tournament: 'Cup EPSP (Piraeus zone)', generic: false },
+        { id: 's-45', country: 'Greece', tournament: 'Regional Cup, Final round', generic: true },
+        { id: 's-46', country: 'India', tournament: 'Guwahati Premier League', generic: false },
+        { id: 's-47', country: 'India', tournament: "Women's League 2", generic: true },
+        { id: 's-48', country: 'India', tournament: 'Shillong First Divison League', generic: false },
+        { id: 's-49', country: 'International Youth', tournament: 'U20 COTIF Cup', generic: false },
+        { id: 's-50', country: 'Israel', tournament: 'Liga Bet North A', generic: false },
+        { id: 's-51', country: 'Israel', tournament: 'Liga Bet North B', generic: false },
+        { id: 's-52', country: 'Israel', tournament: 'Liga Bet North, Playoffs', generic: false },
+        { id: 's-53', country: 'Israel', tournament: 'Liga Bet North, Relegation', generic: false },
+        { id: 's-54', country: 'Israel', tournament: 'Liga Bet South A', generic: false },
+        { id: 's-55', country: 'Israel', tournament: 'Liga Bet South B', generic: false },
+        { id: 's-56', country: 'Israel', tournament: 'Liga Bet South, Relegation', generic: false },
+        { id: 's-57', country: 'Kosovo', tournament: 'Second League', generic: true },
+        { id: 's-58', country: 'Mongolia', tournament: '2nd League', generic: true },
+        { id: 's-59', country: 'Mongolia', tournament: 'Cup', generic: true },
+        { id: 's-60', country: 'Mongolia', tournament: 'First League', generic: true },
+        { id: 's-61', country: 'Mongolia', tournament: 'National League, Women', generic: true },
+        { id: 's-62', country: 'Nepal', tournament: 'A-Division League', generic: true },
+        { id: 's-63', country: 'Nepal', tournament: 'B-Division League', generic: true },
+        { id: 's-64', country: 'Nepal', tournament: 'C-Division League', generic: true },
+        { id: 's-65', country: 'Nepal', tournament: 'Nepal Womens Football League', generic: false },
+        { id: 's-66', country: 'Vietnam', tournament: '3rd Division', generic: true },
+        { id: 's-67', country: 'Vietnam', tournament: 'National Sports Festival, Women', generic: true },
+        { id: 's-68', country: 'Vietnam', tournament: 'U19 Cup', generic: true },
+        { id: 's-69', country: 'Vietnam', tournament: 'U19 National Championship, Women', generic: true },
+        { id: 's-70', country: 'Vietnam', tournament: 'U19 V-League', generic: false },
+        { id: 's-71', country: 'Vietnam', tournament: 'U21 Cup', generic: true },
+        { id: 's-72', country: 'Vietnam', tournament: 'U21 National Sports Festival', generic: true },
+        { id: 's-73', country: 'Vietnam', tournament: 'U21 V-league', generic: false },
+        { id: 's-74', country: 'Vietnam', tournament: 'U23 SV Champions League', generic: false },
+        { id: 's-75', country: 'Vietnam', tournament: 'Vietnam Cup, Women', generic: false }
+      ];
+
+      const COUNTRY_ALIASES = {
+        'north macedonia': ['north macedonia', 'n macedonia', 'fyr macedonia', 'north macedon', 'macedonia'],
+        'north korea': ['north korea', 'korea dpr', 'dpr korea'],
+        'philippines': ['philippines', 'philippine'],
+        'vietnam': ['vietnam', 'viet nam'],
+        'russia': ['russia', 'russian federation'],
+        'international youth': ['international youth', 'intl youth'],
+        'united arab emirates': ['united arab emirates', 'uae']
+      };
+
+      const SAFE_COUNTRIES = [
+        'england amateur', 'england', 'spain', 'germany', 'italy', 'france', 'portugal', 'netherlands', 'belgium', 'turkey',
+        'poland', 'sweden', 'norway', 'denmark', 'switzerland', 'austria', 'scotland', 'wales', 'ireland',
+        'brazil', 'argentina', 'mexico', 'usa', 'united states', 'canada', 'japan', 'south korea', 'korea republic',
+        'china', 'australia', 'saudi arabia', 'qatar', 'uae', 'united arab emirates', 'iraq', 'iran', 'kuwait',
+        'bahrain', 'oman', 'lebanon', 'palestine', 'yemen', 'egypt', 'morocco', 'nigeria', 'south africa',
+        'algeria', 'tunisia', 'botswana', 'angola', 'cameroon', 'seychelles', 'niger', 'burkina faso', 'ivory coast',
+        'zambia', 'zimbabwe', 'tanzania', 'uganda', 'senegal', 'colombia', 'chile', 'peru', 'uruguay', 'ecuador',
+        'paraguay', 'bolivia', 'venezuela', 'costa rica', 'honduras', 'guatemala', 'el salvador', 'panama',
+        'czech republic', 'czechia', 'slovakia', 'hungary', 'romania', 'finland', 'iceland', 'slovenia', 'bosnia',
+        'cyprus', 'malta', 'belarus', 'estonia', 'latvia', 'lithuania', 'luxembourg', 'moldova', 'azerbaijan',
+        'new zealand', 'singapore', 'hong kong', 'chinese taipei', 'taiwan', 'macau', 'laos', 'brunei', 'bhutan',
+        'maldives', 'sri lanka', 'pakistan', 'faroe islands', 'gibraltar', 'andorra', 'international clubs',
+        'international youth', 'international women', 'international', 'world', 'europe', 'asia', 'africa',
+        'south america', 'north america', 'oceania'
+      ];
+
+      const PRESERVED_ACRONYMS = new Set([
+        'FC', 'SC', 'AC', 'AS', 'CF', 'CD', 'UD', 'SD', 'AD', 'FK', 'NK', 'SK', 'BK', 'RB', 'RC',
+        'TSG', 'VFB', 'VFL', 'FSV', 'CSKA', 'PSV', 'AZ', 'US', 'CA', 'EC', 'SE', 'CR', 'IF', 'BC',
+        'HC', 'VC', 'VK', 'SV', 'BV', 'SRL', 'AFC', 'UEFA', 'FIFA', 'ASEAN', 'CAF', 'CONMEBOL',
+        'CONCACAF', 'NBA', 'WNBA', 'FIBA', 'PBA', 'MPBL', 'TBL', 'KBL', 'BBL', 'NBL', 'MLB', 'NHL',
+        'NFL', 'ATP', 'WTA', 'ITF', 'AIK', 'HJK', 'AEK', 'PAOK', 'OFI', 'UAE', 'FA', 'JS', 'MSP',
+        'NR', 'BDF', 'HCB', 'GNN', 'ACS', 'ES', 'CS', 'SS', 'JSK', 'USM', 'XI', 'II', 'III', 'IV',
+        'VI', 'VII', 'VIII', 'IX', 'U15', 'U16', 'U17', 'U18', 'U19', 'U20', 'U21', 'U22', 'U23', 'W', 'B'
+      ]);
+
+      const LOWER_CONNECTORS = new Set(['vs', 'v', 'of', 'de', 'da', 'do', 'das', 'dos', 'del', 'd', 'and']);
+      const TOURNAMENT_KEYWORD_RE = /\b(liga|ligue|league|cup|friendly|friendlies|championship|division|group|women|womens|ladies|reserves|reserve|super|premier|serie|superliga|girabola|segundona|playoff|playoffs|u1[56789]|u2[0123]|srl|uefa|afc|asean|v-league|v league|fa cup|copa|taca|taça|bundesliga|king of)\b/i;
+      const MPBL_PHRASES = ['bk philippines mpbl', 'philippines mpbl', 'mpbl', 'maharlika pilipinas basketball league', 'maharlika pilipinas'];
+
+      // Matches your exact screenshot layout: Time \t Fixture \t Category/Country \t Tournament
+      const SAMPLE_LINES = [
+        "21:30\tGOKULAM KERALA FC vs EAST BENGAL FC\tINDIA\tWomen's League",
+        "22:00\tJS AZAZGA vs USM ANNABA\tALGERIA\tLigue 2, Center-East",
+        "22:00\tMSP BATNA vs AS KHROUB\tALGERIA\tLigue 2, Center-East",
+        "22:00\tNR BENI OULBENE vs PARADOU AC\tALGERIA\tLigue 2, Center-East",
+        "22:00\tBDF XI vs MATEBELE\tBOTSWANA\tPremier League",
+        "22:00\tGRUPO DESPORTIVO HCB vs AS AVIACAO\tANGOLA\tSegundona",
+        "22:00\tBANSOA SA vs AUTHENTIC LADIES\tCAMEROON\tSuper League, Women",
+        "22:00\tCYCLONE FC vs LOUVES MINPROFF\tCAMEROON\tSuper League, Women",
+        "22:00\tVISION FOOT ACADEMY vs ECLAIR DE SAA\tCAMEROON\tSuper League, Women",
+        "22:00\tBRISTOL CITY vs CARDIFF CITY\tENGLAND AMATEUR\tU21 Professional Development League",
+        "22:15\tAL QUWA AL JAWIYA vs NAFT AL WASAT\tIRAQ\tFA Cup",
+        "22:15\tOLYMPIQUE AKBOU vs ES SETIF\tALGERIA\tLigue 1",
+        "22:25\tQADSIA SC vs AL SAHEL\tKUWAIT\tPremier League",
+        "22:30\tFC LUANDA vs FC BRAVOS DO MAQUIS\tANGOLA\tGirabola",
+        "22:30\tBEL AIR FC vs FORESTERS FC\tSEYCHELLES\tPremier League",
+        "22:30\tSPORTING DE LUANDA vs KIMBACOM FC CAZENGA\tANGOLA\tSegundona",
+        "22:45\tAL TAAWOUN FC vs AL FAISALY\tSAUDI ARABIA\tSaudi League",
+        "23:00\t7TH WAVE FC vs KOFORIDUA SEMPER FC\tGHANA\tDivision One",
+        "23:00\tAALI vs AL BUDAIYA\tBAHRAIN\tKing of Bahrain Cup",
+        "23:00\tSITRA CLUB vs AL BAHRAIN\tBAHRAIN\tKing of Bahrain Cup",
+        "23:00\tNORTHERN LADIES vs DORMAA CANDY SOCCER\tGHANA\tPremier League, Women",
+        "23:00\tAS GNN vs AS UNIVERSITE ABDOU MOUMOUNI\tNIGER\tSuper Ligue",
+        "23:00\tFC FARUL CONSTANTA vs ACS CHAMPIONS FC ARGES\tROMANIA\tSuperliga",
+        "23:30\tAS DOUANES OUAGADOUGOU vs CFFEB\tBURKINA FASO\tLigue 1",
+        "23:30\tAS ATHLETIC ADJAME vs DENGUELE SPORTS D ODIENNE\tIVORY COAST\tLigue 2",
+        "23:30\tRC BOBO-DIOULASSO vs KIKO FC\tBURKINA FASO\tLigue 2"
+      ].join('\n');
+
+      const state = {
+        countryRules: [],
+        soccerBlacklist: [],
+        guideFilter: 'all',
+        availFilter: 'all',
+        blockedFilter: 'all',
+        zone: 'GMT+8',
+        focusView: null,
+        prevAvailFilter: 'all',
+        prevBlockedFilter: 'all',
+        groupsCollapsed: false,
+        collapsedGroups: new Set(),
+        screenshots: [],
+        shotSeq: 0,
+        manualText: '',
+        inspectorTarget: 'manual',
+        hasGenerated: false,
+        events: [],
+        ruleHitCounts: new Map(),
+        overrides: new Map(),
+        cellEdits: new Map(),
+        activeEventId: null,
+        noiseCount: 0,
+        dupeCount: 0,
+        worker: null,
+        isScanning: false,
+        scanSeq: 0,
+        actualSize: false
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+      function escapeRegex(str) { return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function loadRules() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed.countryRules) && Array.isArray(parsed.soccerBlacklist)) {
+              state.countryRules = parsed.countryRules;
+              state.soccerBlacklist = parsed.soccerBlacklist;
+              return;
+            }
+          }
+        } catch (err) { console.warn('localStorage load failed:', err); }
+        state.countryRules = structuredClone(DEFAULT_COUNTRY_RULES);
+        state.soccerBlacklist = structuredClone(DEFAULT_SOCCER_BLACKLIST);
+      }
+
+      function saveRules() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            version: 2, updatedAt: new Date().toISOString(),
+            countryRules: state.countryRules, soccerBlacklist: state.soccerBlacklist
+          }));
+        } catch (err) { console.warn('localStorage save failed:', err); }
+        updateRuleCounters();
+      }
+
+      function updateRuleCounters() {
+        const c = state.countryRules.length;
+        const s = state.soccerBlacklist.length;
+        $('ruleCountSummary').textContent = `${c} Country Rules · ${s} Soccer Blacklisted`;
+        $('cntGuideAll').textContent = c + s;
+        $('cntGuideCountries').textContent = c;
+        $('cntGuideSoccer').textContent = s;
+        $('mCountCountry').textContent = c;
+        $('mCountSoccer').textContent = s;
+      }
+
+      /* ------------------------------------------------------------------
+       * CLEAN TEXT & EXACT NAMING HELPERS
+       * ------------------------------------------------------------------ */
+      function cleanTokenJunk(str) {
+        return String(str || '')
+          .replace(/^[\s|¦!•·°®©\[\]{}]+/, '')
+          .replace(/[\s|¦!•·°®©\[\]{}]+$/, '')
+          .replace(/\s{2,}/g, ' ')
+          .trim();
+      }
+
+      function stripTrailingOcrJunk(str) {
+        let s = String(str || '').trim();
+        for (let pass = 0; pass < 3; pass++) {
+          const prev = s;
+          s = s.replace(/\s*\[[^\]]*$/u, '');
+          s = s.replace(/\s*\[[\s\d\-:+xXoO]*\](?:\s+[\dA-Za-z°•]{1,2}){0,4}\s*$/u, '');
+          s = s.replace(/\s+(?:a|ao|no|o|0)\s+(?:[a-z°®©•*\d\-:]{1,2}\s+){0,3}(?:FA|PA|PE|FE|FL|Fl|Fi|F1|pi|pa|pe|fa|ll|l|p|1|i)\s*$/u, '');
+          s = s.replace(/\s+[A-Za-z0-9°®©•\-]\s*:\s*.*$/u, '');
+          s = s.replace(/\s+[|¦°®©•]+$/u, '');
+          s = s.replace(/\s+/g, ' ').trim();
+          if (s === prev) break;
+        }
+        return cleanTokenJunk(s);
+      }
+
+      function titleWordPart(part, isFirstWord) {
+        if (!part) return part;
+        const clean = part.replace(/[^A-Za-z0-9]/g, '');
+        const upper = clean.toUpperCase();
+        if (!clean) return part;
+        if (LOWER_CONNECTORS.has(upper.toLowerCase()) && !isFirstWord) return part.toLowerCase();
+        if (PRESERVED_ACRONYMS.has(upper)) return part.toUpperCase();
+        if (/^U\d{2}$/i.test(clean)) return part.toUpperCase();
+        if (/^\d+(?:st|nd|rd|th)$/i.test(clean)) return clean.toUpperCase();
+        return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
+      }
+
+      function toStandardCase(input) {
+        const raw = cleanTokenJunk(input);
+        if (!raw) return '';
+        const alphaWords = raw.match(/[A-Za-zÀ-ÖØ-öø-ÿ]{2,}/g) || [];
+        if (!alphaWords.length) return raw;
+        const allCapsCount = alphaWords.filter((w) => w === w.toUpperCase() && w !== w.toLowerCase()).length;
+        if (allCapsCount / alphaWords.length < 0.7) return raw;
+
+        let wordIdx = 0;
+        return raw.replace(/[A-Za-zÀ-ÖØ-öø-ÿ0-9]+(?:['’-][A-Za-zÀ-ÖØ-öø-ÿ0-9]+)*/g, (token) => {
+          const isFirst = wordIdx === 0;
+          wordIdx++;
+          const plain = token.toUpperCase();
+          if (LOWER_CONNECTORS.has(plain.toLowerCase()) && !isFirst) return token.toLowerCase();
+          if (PRESERVED_ACRONYMS.has(plain)) return plain;
+          if (/^U\d{2}$/i.test(plain)) return plain;
+          if (/^\d/.test(plain)) return token;
+          return token.split(/(['’-])/).map((seg, i) => (seg === '-' || seg === "'" || seg === '’') ? seg : titleWordPart(seg, isFirst && i === 0)).join('');
+        });
+      }
+
+      function formatCountryLabel(raw) {
+        return cleanTokenJunk(raw).replace(/\s+/g, ' ');
+      }
+
+      function detectCategories(rawText, tournament, eventName, country) {
+        const haystack = `${rawText || ''} ${tournament || ''} ${eventName || ''} ${country || ''}`;
+        const cats = [];
+        if (/\bu\s*-?\s*19\b/i.test(haystack)) cats.push('U19');
+        if (/\bu\s*-?\s*20\b/i.test(haystack)) cats.push('U20');
+        if (/\bu\s*-?\s*21\b/i.test(haystack)) cats.push('U21');
+        if (/\b(women|womens|woman|ladies|queens|female)\b/i.test(haystack) || /\(\s*w\s*\)/i.test(haystack)) cats.push('Women');
+        if (/\b(reserves?|res\.?)\b/i.test(haystack)) cats.push('Reserves');
+        return cats;
+      }
+
+      /* ------------------------------------------------------------------
+       * PIXEL-LEVEL VERTICAL GRIDLINE DETECTOR
+       * Reads the actual vertical column dividers in the screenshot so
+       * Sport | Time | Fixture | Details | Products never shift!
+       * ------------------------------------------------------------------ */
+      function detectVerticalGridlines(img) {
+        const w = img.naturalWidth;
+        const h = img.naturalHeight;
+        if (!w || !h) return null;
+
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const data = ctx.getImageData(0, 0, w, h).data;
+
+        // Only look at the header strip (top 14% of image) where crisp vertical column borders appear
+        const yEnd = Math.min(h, Math.max(40, Math.round(h * 0.14)));
+        const scores = new Float32Array(w);
+        for (let x = 2; x < w - 2; x++) {
+          let edgeSum = 0;
+          for (let y = 0; y < yEnd; y++) {
+            const idxL = (y * w + (x - 1)) * 4;
+            const idxM = (y * w + x) * 4;
+            const idxR = (y * w + (x + 1)) * 4;
+            const lumL = 0.299 * data[idxL] + 0.587 * data[idxL + 1] + 0.114 * data[idxL + 2];
+            const lumM = 0.299 * data[idxM] + 0.587 * data[idxM + 1] + 0.114 * data[idxM + 2];
+            const lumR = 0.299 * data[idxR] + 0.587 * data[idxR + 1] + 0.114 * data[idxR + 2];
+            // Dark vertical divider pixel flanked by lighter header background
+            if (Math.min(lumL, lumR) - lumM > 18) edgeSum += 1;
+          }
+          scores[x] = edgeSum / yEnd;
+        }
+
+        function findBestDivider(xMinPct, xMaxPct) {
+          const x0 = Math.max(2, Math.floor(w * xMinPct));
+          const x1 = Math.min(w - 3, Math.ceil(w * xMaxPct));
+          let bestX = -1;
+          let bestScore = 0;
+          for (let x = x0; x <= x1; x++) {
+            if (scores[x] > bestScore) { bestScore = scores[x]; bestX = x; }
+          }
+          return bestScore >= 0.28 ? bestX : null;
+        }
+
+        return {
+          timeX: findBestDivider(0.03, 0.065),   // Between Sport and Time
+          fixX: findBestDivider(0.072, 0.115),   // Between Time and Fixture
+          detX: findBestDivider(0.41, 0.55),     // Between Fixture and Details (Country)
+          prodX: findBestDivider(0.83, 0.92)     // Between Details and Products
+        };
+      }
+
+      /* ------------------------------------------------------------------
+       * COLUMN-AWARE OCR EXTRACTION
+       * ------------------------------------------------------------------ */
+      function collectWordsFromOcrData(data, scale, cropX) {
+        const rawWords = [];
+        if (Array.isArray(data.words) && data.words.length) {
+          data.words.forEach((w) => rawWords.push(w));
+        } else if (Array.isArray(data.blocks)) {
+          data.blocks.forEach((b) => (b.paragraphs || []).forEach((p) => (p.lines || []).forEach((l) => (l.words || []).forEach((w) => rawWords.push(w)))));
+        } else if (Array.isArray(data.lines)) {
+          data.lines.forEach((l) => (l.words || []).forEach((w) => rawWords.push(w)));
+        }
+
+        return rawWords
+          .map((w) => {
+            const text = String(w.text || '').trim();
+            if (!text || !w.bbox) return null;
+            const x0 = cropX + w.bbox.x0 / scale;
+            const x1 = cropX + w.bbox.x1 / scale;
+            const y0 = w.bbox.y0 / scale;
+            const y1 = w.bbox.y1 / scale;
+            return {
+              text,
+              conf: typeof w.confidence === 'number' ? w.confidence : 90,
+              x0, x1, y0, y1,
+              xMid: (x0 + x1) / 2,
+              yMid: (y0 + y1) / 2,
+              h: Math.max(1, y1 - y0)
+            };
+          })
+          .filter(Boolean);
+      }
+
+      function groupWordsIntoRows(words) {
+        if (!words.length) return [];
+        const sorted = [...words].sort((a, b) => a.yMid - b.yMid || a.x0 - b.x0);
+        const heights = sorted.map((w) => w.h).sort((a, b) => a - b);
+        const medH = heights[Math.floor(heights.length / 2)] || 12;
+        const yTol = Math.max(6, medH * 0.65);
+
+        const rows = [];
+        sorted.forEach((w) => {
+          let target = rows.find((r) => Math.abs(r.yMid - w.yMid) <= yTol);
+          if (!target) {
+            target = { words: [], yMid: w.yMid, y0: w.y0, y1: w.y1 };
+            rows.push(target);
+          }
+          target.words.push(w);
+          const n = target.words.length;
+          target.yMid = (target.yMid * (n - 1) + w.yMid) / n;
+          target.y0 = Math.min(target.y0, w.y0);
+          target.y1 = Math.max(target.y1, w.y1);
+        });
+        rows.forEach((r) => r.words.sort((a, b) => a.x0 - b.x0));
+        return rows.sort((a, b) => a.yMid - b.yMid);
+      }
+
+      function isHeaderRowText(text) {
+        const l = text.toLowerCase();
+        const hits = ['sport', 'time', 'fixture', 'details', 'products', 'category', 'tournament'].filter((k) => l.includes(k)).length;
+        return hits >= 2;
+      }
+
+      function parseColumnAwareRows(words, imgWidth, gridLines) {
+        const rows = groupWordsIntoRows(words);
+        if (!rows.length) return { lines: [], bounds: null };
+
+        // Identify header row index (never use centered header word X positions for left column edges!)
+        let headerIdx = -1;
+        for (let i = 0; i < Math.min(5, rows.length); i++) {
+          const lineTxt = rows[i].words.map((w) => w.text).join(' ');
+          if (isHeaderRowText(lineTxt)) { headerIdx = i; break; }
+        }
+
+        const dataRows = rows.filter((r, i) => i !== headerIdx);
+
+        // Start from detected pixel gridlines, falling back to exact screenshot proportions
+        const bounds = {
+          timeX: gridLines?.timeX ?? Math.round(imgWidth * 0.042),
+          fixX: gridLines?.fixX ?? Math.round(imgWidth * 0.082),
+          detX: gridLines?.detX ?? Math.round(imgWidth * 0.482),
+          tournX: Math.round(imgWidth * 0.675),
+          prodX: gridLines?.prodX ?? Math.round(imgWidth * 0.878)
+        };
+
+        // Always anchor fixX strictly right after the actual timestamps (never past Home team!)
+        const timeWordsAll = [];
+        dataRows.forEach((r) => {
+          r.words.forEach((w) => {
+            if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(w.text) && w.x0 < imgWidth * 0.14) {
+              timeWordsAll.push(w);
+            }
+          });
+        });
+        if (timeWordsAll.length) {
+          const maxTimeX1 = Math.max(...timeWordsAll.map((t) => t.x1));
+          if (!gridLines?.fixX || maxTimeX1 > gridLines.fixX) {
+            bounds.fixX = Math.round(maxTimeX1 + Math.max(4, imgWidth * 0.004));
+          }
+        }
+
+        // If detX wasn't found via vertical border line, find the widest X gap in [40%, 56%] across all rows
+        if (!gridLines?.detX) {
+          const dStart = Math.floor(imgWidth * 0.40);
+          const dEnd = Math.ceil(imgWidth * 0.56);
+          const occD = new Uint8Array(Math.max(1, dEnd - dStart + 1));
+          dataRows.forEach((r) => {
+            r.words.forEach((w) => {
+              if (w.x1 < dStart || w.x0 > dEnd) return;
+              const s = Math.max(0, Math.floor(w.x0) - dStart);
+              const e = Math.min(occD.length - 1, Math.ceil(w.x1) - dStart);
+              for (let x = s; x <= e; x++) occD[x] = 1;
+            });
+          });
+          let bestS = -1, bestL = 0, curS = -1, curL = 0;
+          for (let x = 0; x < occD.length; x++) {
+            if (occD[x] === 0) { if (curS === -1) curS = x; curL++; if (curL > bestL) { bestL = curL; bestS = curS; } }
+            else { curS = -1; curL = 0; }
+          }
+          if (bestL >= 8) bounds.detX = Math.round(dStart + bestS + bestL * 0.5);
+        }
+
+        // Find the widest vertical whitespace gap inside Details to separate Category/Country vs Tournament
+        const tStart = Math.floor(bounds.detX + (bounds.prodX - bounds.detX) * 0.14);
+        const tEnd = Math.ceil(bounds.prodX - (bounds.prodX - bounds.detX) * 0.18);
+        if (tEnd > tStart + 20) {
+          const occT = new Uint8Array(tEnd - tStart + 1);
+          dataRows.forEach((r) => {
+            r.words.forEach((w) => {
+              if (w.x1 < tStart || w.x0 > tEnd || w.xMid >= bounds.prodX) return;
+              const s = Math.max(0, Math.floor(w.x0) - tStart);
+              const e = Math.min(occT.length - 1, Math.ceil(w.x1) - tStart);
+              for (let x = s; x <= e; x++) occT[x] = 1;
+            });
+          });
+          let bestS = -1, bestL = 0, curS = -1, curL = 0;
+          for (let x = 0; x < occT.length; x++) {
+            if (occT[x] === 0) { if (curS === -1) curS = x; curL++; if (curL > bestL) { bestL = curL; bestS = curS; } }
+            else { curS = -1; curL = 0; }
+          }
+          if (bestL >= 10) bounds.tournX = Math.round(tStart + bestS + bestL * 0.5);
+        }
+
+        // Find the Home vs Away column split inside Fixture (widest consistent gap across all rows)
+        let awayX = Math.round(bounds.fixX + (bounds.detX - bounds.fixX) * 0.49);
+        const fStart = Math.floor(bounds.fixX + (bounds.detX - bounds.fixX) * 0.28);
+        const fEnd = Math.ceil(bounds.fixX + (bounds.detX - bounds.fixX) * 0.68);
+        if (fEnd > fStart + 20) {
+          const occF = new Uint8Array(fEnd - fStart + 1);
+          dataRows.forEach((r) => {
+            r.words.forEach((w) => {
+              if (w.x1 < fStart || w.x0 > fEnd || w.xMid >= bounds.detX) return;
+              const s = Math.max(0, Math.floor(w.x0) - fStart);
+              const e = Math.min(occF.length - 1, Math.ceil(w.x1) - fStart);
+              for (let x = s; x <= e; x++) occF[x] = 1;
+            });
+          });
+          let bestS = -1, bestL = 0, curS = -1, curL = 0;
+          for (let x = 0; x < occF.length; x++) {
+            if (occF[x] === 0) { if (curS === -1) curS = x; curL++; if (curL > bestL) { bestL = curL; bestS = curS; } }
+            else { curS = -1; curL = 0; }
+          }
+          if (bestL >= 10) awayX = Math.round(fStart + bestS + bestL * 0.5);
+        }
+        bounds.awayX = awayX;
+
+        const extractedLines = [];
+        dataRows.forEach((r) => {
+          const usable = r.words.filter((w) => w.x0 >= bounds.timeX && w.xMid < bounds.prodX && w.conf >= 20);
+          if (!usable.length) return;
+
+          const rowFullText = usable.map((w) => w.text).join(' ').trim();
+          // Skip gray time-divider band rows like "22:00" or "23:00"
+          if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(rowFullText)) return;
+          if (isHeaderRowText(rowFullText)) return;
+
+          const timeWords = [];
+          const homeWords = [];
+          const awayWords = [];
+          const countryWords = [];
+          const tournWords = [];
+
+          usable.forEach((w) => {
+            if (w.xMid < bounds.fixX) {
+              if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(w.text)) timeWords.push(w);
+            } else if (w.xMid < bounds.awayX) {
+              homeWords.push(w);
+            } else if (w.xMid < bounds.detX) {
+              awayWords.push(w);
+            } else if (w.xMid < bounds.tournX) {
+              countryWords.push(w);
+            } else {
+              tournWords.push(w);
+            }
+          });
+
+          const ko = timeWords.map((w) => w.text).join('').match(/^([01]?\d|2[0-3]):[0-5]\d$/)?.[0] || '';
+          const home = toStandardCase(cleanTokenJunk(homeWords.map((w) => w.text).join(' ')));
+          const away = toStandardCase(cleanTokenJunk(awayWords.map((w) => w.text).join(' ')));
+          const fixture = home && away ? `${home} vs ${away}` : `${home} ${away}`.trim();
+          const country = formatCountryLabel(countryWords.map((w) => w.text).join(' '));
+          const tournament = cleanTokenJunk(tournWords.map((w) => w.text).join(' '));
+
+          if (!fixture && !country && !tournament) return;
+
+          const tabLine = [ko, fixture, country, tournament].join('\t');
+          const bbox = {
+            x0: Math.min(...usable.map((w) => w.x0)),
+            y0: Math.min(...usable.map((w) => w.y0)),
+            x1: Math.max(...usable.map((w) => w.x1)),
+            y1: Math.max(...usable.map((w) => w.y1))
+          };
+          extractedLines.push({
+            text: tabLine,
+            bbox,
+            structured: { ko, fixture, country, tournament }
+          });
+        });
+
+        return { lines: extractedLines, bounds };
+      }
+
+      /* ------------------------------------------------------------------
+       * FALLBACK TEXT PARSER
+       * ------------------------------------------------------------------ */
+      function getAllAnchorPhrases() {
+        const tracked = [
+          ...state.countryRules.map((r) => r.country),
+          ...state.soccerBlacklist.map((r) => r.country)
+        ];
+        const set = new Set([...SAFE_COUNTRIES]);
+        tracked.forEach((c) => { const n = normalizeText(c); if (n) set.add(n); });
+        return Array.from(set).sort((a, b) => b.split(' ').length - a.split(' ').length || b.length - a.length);
+      }
+
+      function parseEventLine(rawLine, structured) {
+        if (structured) {
+          return {
+            ko: structured.ko || '',
+            country: formatCountryLabel(structured.country || ''),
+            tournament: cleanTokenJunk(structured.tournament || ''),
+            eventName: toStandardCase(structured.fixture || '')
+          };
+        }
+
+        const original = String(rawLine || '').trim();
+        if (original.includes('\t')) {
+          const cols = original.split('\t').map((c) => c.trim());
+          if (cols.length >= 4) {
+            return {
+              ko: (cols[0].match(/^([01]?\d|2[0-3]):[0-5]\d$/) || [''])[0],
+              eventName: toStandardCase(stripTrailingOcrJunk(cols[1])),
+              country: formatCountryLabel(cols[2]),
+              tournament: cleanTokenJunk(cols[3])
+            };
+          }
+          if (cols.length === 3) {
+            return {
+              ko: (cols[0].match(/^([01]?\d|2[0-3]):[0-5]\d$/) || [''])[0],
+              eventName: toStandardCase(stripTrailingOcrJunk(cols[1])),
+              country: '',
+              tournament: cleanTokenJunk(cols[2])
+            };
+          }
+        }
+
+        if (original.includes('|')) {
+          const parts = original.split('|').map((p) => p.trim()).filter(Boolean);
+          if (parts.length >= 4) {
+            return {
+              ko: (parts[0].match(/\b([01]?\d|2[0-3]):[0-5]\d\b/) || [''])[0],
+              country: formatCountryLabel(parts[1]),
+              tournament: cleanTokenJunk(parts[2]),
+              eventName: toStandardCase(stripTrailingOcrJunk(parts.slice(3).join(' ')))
+            };
+          }
+        }
+
+        let working = original;
+        const koMatch = working.match(/\b([01]?\d|2[0-3]):[0-5]\d\b/);
+        const ko = koMatch ? koMatch[0] : '';
+        if (koMatch) working = working.slice(koMatch.index + koMatch[0].length).trim();
+        working = stripTrailingOcrJunk(working);
+
+        const tokens = working.split(/\s+/).filter(Boolean);
+        const tokensNorm = tokens.map(normalizeText);
+        let best = null;
+        for (const phrase of getAllAnchorPhrases()) {
+          const pTokens = phrase.split(' ').filter(Boolean);
+          for (let i = 1; i <= tokensNorm.length - pTokens.length; i++) {
+            let ok = true;
+            for (let j = 0; j < pTokens.length; j++) if (tokensNorm[i + j] !== pTokens[j]) { ok = false; break; }
+            if (!ok || i + pTokens.length >= tokens.length) continue;
+            const after = tokens.slice(i + pTokens.length).join(' ');
+            const hasKw = TOURNAMENT_KEYWORD_RE.test(after);
+            const score = (hasKw ? 100 : 0) + pTokens.length * 10 - i * 0.1;
+            if (!best || score > best.score) best = { idx: i, len: pTokens.length, score };
+          }
+        }
+        if (best) {
+          return {
+            ko,
+            eventName: toStandardCase(tokens.slice(0, best.idx).join(' ')),
+            country: formatCountryLabel(tokens.slice(best.idx, best.idx + best.len).join(' ')),
+            tournament: cleanTokenJunk(tokens.slice(best.idx + best.len).join(' '))
+          };
+        }
+        return { ko, eventName: toStandardCase(working), country: '', tournament: '' };
+      }
+
+      /* ------------------------------------------------------------------
+       * FOCUS VIEW & NORMALIZATION
+       * ------------------------------------------------------------------ */
+      function syncChipUI() {
+        $('availChips').querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.getAttribute('data-avail-filter') === state.availFilter));
+        $('blockedChips').querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.getAttribute('data-blocked-filter') === state.blockedFilter));
+      }
+
+      function setFocusView(target) {
+        const next = target && state.focusView === target ? null : (target || null);
+        if (next && state.focusView === null) {
+          state.prevAvailFilter = state.availFilter;
+          state.prevBlockedFilter = state.blockedFilter;
+        }
+        state.focusView = next;
+        if (next === 'blocked') state.blockedFilter = 'all';
+        else if (next === null) { state.availFilter = state.prevAvailFilter || 'all'; state.blockedFilter = state.prevBlockedFilter || 'all'; }
+        syncChipUI();
+        renderAll();
+      }
+
+      function applyFocusLayout() {
+        const fv = state.focusView;
+        $('kpiBar').classList.toggle('has-focus', Boolean(fv));
+        $('kpiBtnClean').classList.toggle('is-selected', fv === 'clean');
+        $('kpiBtnCond').classList.toggle('is-selected', fv === 'cond');
+        $('kpiBtnBlocked').classList.toggle('is-selected', fv === 'blocked');
+        $('consoleGrid').classList.toggle('focus-mode', Boolean(fv));
+        $('colGuide').classList.toggle('hidden', Boolean(fv));
+        $('colAvailable').classList.toggle('hidden', fv === 'blocked');
+        $('colBlocked').classList.toggle('hidden', fv === 'clean' || fv === 'cond');
+        $('colAvailable').classList.toggle('focus-cond', fv === 'cond');
+        const isCondFocus = fv === 'cond', isCleanFocus = fv === 'clean', isBlockedFocus = fv === 'blocked';
+        $('availIconClean').classList.toggle('hidden', isCondFocus);
+        $('availIconCond').classList.toggle('hidden', !isCondFocus);
+        $('availableTitleText').textContent = isCleanFocus ? 'Available Only' : isCondFocus ? 'Conditional Only' : 'Available to Offer';
+        $('availChips').classList.toggle('hidden', isCleanFocus || isCondFocus);
+        $('btnExitFocusAvail').classList.toggle('hidden', !(isCleanFocus || isCondFocus));
+        $('btnCopyAvailable').classList.toggle('btn-ok', !isCondFocus);
+        $('btnCopyAvailable').classList.toggle('btn-warn', isCondFocus);
+        $('blockedTitleText').textContent = isBlockedFocus ? 'Blacklisted Only' : 'List of Blacklisted';
+        $('btnExitFocusBlocked').classList.toggle('hidden', !isBlockedFocus);
+      }
+
+      function normalizeText(str) {
+        return String(str || '').toLowerCase()
+          .replace(/[\u2018\u2019'`’]/g, '')
+          .replace(/\bplayofs?\b/g, 'playoff')
+          .replace(/\bdivison\b/g, 'division')
+          .replace(/\battika\b/g, 'attica')
+          .replace(/\bcreta\b/g, 'crete')
+          .replace(/\bl1ga\b/g, 'liga')
+          .replace(/\b1iga\b/g, 'liga')
+          .replace(/\b0fg\b/g, 'ofg')
+          .replace(/[^a-z0-9]+/g, ' ')
+          .trim();
+      }
+
+      function hasPhrase(normLine, normPhrase) {
+        if (!normLine || !normPhrase) return false;
+        return new RegExp(`(?:^|\\s)${escapeRegex(normPhrase)}(?:\\s|$)`).test(normLine);
+      }
+
+      function getCountryAliases(country) {
+        const norm = normalizeText(country);
+        return Array.from(new Set([norm, ...(COUNTRY_ALIASES[norm] || []).map(normalizeText)])).filter(Boolean);
+      }
+
+      function levenshtein(a, b) {
+        const m = a.length, n = b.length;
+        if (!m) return n; if (!n) return m;
+        const prev = new Array(n + 1), curr = new Array(n + 1);
+        for (let j = 0; j <= n; j++) prev[j] = j;
+        for (let i = 1; i <= m; i++) {
+          curr[0] = i;
+          const ca = a.charCodeAt(i - 1);
+          for (let j = 1; j <= n; j++) {
+            curr[j] = Math.min(curr[j - 1] + 1, prev[j] + 1, prev[j - 1] + (ca === b.charCodeAt(j - 1) ? 0 : 1));
+          }
+          for (let j = 0; j <= n; j++) prev[j] = curr[j];
+        }
+        return prev[n];
+      }
+
+      function fuzzyFindPhrase(normLine, normPhrase) {
+        if (normPhrase.length < 11) return null;
+        const lineTokens = normLine.split(' ').filter(Boolean);
+        const phraseTokens = normPhrase.split(' ').filter(Boolean);
+        const k = phraseTokens.length;
+        if (lineTokens.length < Math.max(1, k - 1)) return null;
+        let best = 0;
+        for (let win = Math.max(1, k - 1); win <= Math.min(lineTokens.length, k + 1); win++) {
+          for (let i = 0; i <= lineTokens.length - win; i++) {
+            const cand = lineTokens.slice(i, i + win).join(' ');
+            const maxLen = Math.max(cand.length, normPhrase.length);
+            if (Math.abs(cand.length - normPhrase.length) > Math.ceil(maxLen * 0.22)) continue;
+            const sim = 1 - levenshtein(cand, normPhrase) / maxLen;
+            if (sim > best) best = sim;
+          }
+        }
+        return best >= 0.85 ? best : null;
+      }
+
+      function detectSportHint(normLine) {
+        if (/\b(soccer|football|futsal|liga|ligue|superliga|premier league|serie a|bundesliga|la liga|kategoria|prva nl|v league|girabola|segundona)\b/.test(normLine)) return 'SOCCER';
+        if (/\b(basketball|basket|bk|mpbl|nba|fiba|pba|tbl|kbl|euroleague)\b/.test(normLine)) return 'BASKETBALL';
+        if (/\b(tennis|atp|wta|itf|volleyball|esports|cs2|dota|lol|valorant|baseball|mlb|hockey|nhl|cricket|badminton|table tennis|handball|rugby)\b/.test(normLine)) return 'OTHER';
+        return null;
+      }
+
+      function isNoiseLine(rawText) {
+        const trimmed = String(rawText || '').trim();
+        if (!trimmed) return true;
+        if (isHeaderRowText(trimmed)) return true;
+        if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(trimmed)) return true;
+        const letters = trimmed.match(/[a-zA-Z]/g);
+        if (!letters || letters.length < 4) return true;
+        return false;
+      }
+
+      /* ------------------------------------------------------------------
+       * CROSS-CHECK ENGINE
+       * ------------------------------------------------------------------ */
+      function evaluateSegments(segments, skipDupes) {
+        const sportFilter = $('sportFilter').value;
+        const strictGeneric = $('chkStrictGeneric').checked;
+
+        const allCountries = Array.from(new Set([
+          ...state.countryRules.map((r) => r.country),
+          ...state.soccerBlacklist.map((r) => r.country)
+        ]));
+        const countryNormMap = new Map();
+        allCountries.forEach((c) => countryNormMap.set(normalizeText(c), { canonical: c, aliases: getCountryAliases(c) }));
+
+        const soccerRules = state.soccerBlacklist.filter((r) => !r.allTournaments).sort((a, b) => b.tournament.length - a.tournament.length);
+        const allTournRules = state.soccerBlacklist.filter((r) => r.allTournaments);
+
+        const evaluated = [];
+        const hitCounts = new Map();
+        const seenInPrev = new Set();
+        let noiseCount = 0, dupeCount = 0, globalOrder = 0;
+
+        function bumpHit(ruleType, ruleId, sev) {
+          const key = `${ruleType}|${ruleId}`;
+          const prev = hitCounts.get(key);
+          if (!prev) hitCounts.set(key, { count: 1, severity: sev });
+          else { prev.count += 1; if (sev === 'danger') prev.severity = 'danger'; }
+        }
+
+        segments.forEach((seg) => {
+          const seenThis = new Set();
+          seg.lines.forEach((item, idx) => {
+            const rawText = String(item.text || '').trim();
+            if (isNoiseLine(rawText)) { if (rawText) noiseCount++; return; }
+
+            const norm = normalizeText(rawText);
+            if (skipDupes && norm.length >= 12 && seenInPrev.has(norm)) { dupeCount++; return; }
+            if (norm.length >= 12) seenThis.add(norm);
+
+            const parsed = parseEventLine(rawText, item.structured || null);
+            if (!parsed.eventName || (!parsed.ko && !parsed.country && !parsed.tournament)) { noiseCount++; return; }
+
+            const categories = detectCategories(rawText, parsed.tournament, parsed.eventName, parsed.country);
+            const countryNorm = normalizeText(parsed.country || '');
+            const tournNorm = normalizeText(parsed.tournament || '');
+            const checkNorm = normalizeText(`${parsed.country} ${parsed.tournament} ${parsed.eventName}`);
+            const lineSport = detectSportHint(checkNorm);
+            const effectiveSport = sportFilter !== 'ALL' ? sportFilter : lineSport;
+
+            // Match country strictly from Category/Country column when present (zero leakage across rows!)
+            const activeCountries = new Set();
+            countryNormMap.forEach((info, normC) => {
+              const target = countryNorm || checkNorm;
+              if (info.aliases.some((alias) => hasPhrase(target, alias))) activeCountries.add(normC);
+            });
+
+            const hits = [];
+            if (sportFilter === 'ALL' || sportFilter === 'SOCCER') {
+              const claimedByCountry = new Map();
+              soccerRules.forEach((rule) => {
+                const normT = normalizeText(rule.tournament);
+                const normC = normalizeText(rule.country);
+                if (!normT) return;
+                const exact = hasPhrase(tournNorm || checkNorm, normT);
+                let sim = exact ? 1 : null;
+                if (!exact && !rule.generic) sim = fuzzyFindPhrase(tournNorm || checkNorm, normT);
+                if (sim === null) return;
+
+                const claimed = claimedByCountry.get(normC) || [];
+                if (claimed.some((e) => e.includes(normT) && e !== normT)) return;
+
+                const hasContext = activeCountries.has(normC);
+                if (rule.generic) {
+                  if (hasContext) {
+                    claimed.push(normT); claimedByCountry.set(normC, claimed);
+                    hits.push({ ruleType: 'soccer', ruleId: rule.id, level: 'danger', source: 'Soccer Blacklist', country: rule.country, title: rule.tournament, action: 'DO NOT OFFER — Blacklisted soccer tournament', matchKind: exact ? 'Exact + Country' : `Fuzzy ${Math.round(sim * 100)}% + Country` });
+                  } else if (strictGeneric && !countryNorm) {
+                    claimed.push(normT); claimedByCountry.set(normC, claimed);
+                    hits.push({ ruleType: 'soccer', ruleId: rule.id, level: 'warn', source: 'Soccer Blacklist', country: rule.country, title: rule.tournament, action: `Verify country — matches generic name under ${rule.country}`, matchKind: 'Generic Name Check' });
+                  }
+                } else {
+                  claimed.push(normT); claimedByCountry.set(normC, claimed);
+                  hits.push({ ruleType: 'soccer', ruleId: rule.id, level: 'danger', source: 'Soccer Blacklist', country: rule.country, title: rule.tournament, action: 'DO NOT OFFER — Blacklisted soccer tournament', matchKind: exact ? 'Exact Tournament' : `Fuzzy ${Math.round(sim * 100)}%` });
+                }
+              });
+
+              allTournRules.forEach((rule) => {
+                if (!activeCountries.has(normalizeText(rule.country))) return;
+                hits.push({ ruleType: 'soccer', ruleId: rule.id, level: 'danger', source: 'Soccer Blacklist', country: rule.country, title: `${rule.country} — all tournaments`, action: 'DO NOT OFFER — All soccer tournaments blacklisted', matchKind: 'All Tournaments Ban' });
+              });
+            }
+
+            state.countryRules.forEach((rule) => {
+              const normC = normalizeText(rule.country);
+              if (rule.special === 'mpbl' || normC === 'philippines') {
+                if (sportFilter === 'SOCCER') return;
+                if (MPBL_PHRASES.some((p) => hasPhrase(checkNorm, normalizeText(p)))) {
+                  hits.push({ ruleType: 'country', ruleId: rule.id, level: 'danger', source: 'Country Rules', country: rule.country, title: 'BK Philippines MPBL', action: `DO NOT OFFER — ${rule.action}`, matchKind: 'Exact League Ban' });
+                } else if (activeCountries.has('philippines')) {
+                  hits.push({ ruleType: 'country', ruleId: rule.id, level: 'warn', source: 'Country Rules', country: rule.country, title: rule.country, action: rule.action, matchKind: 'Rule Reminder' });
+                }
+                return;
+              }
+              if (!activeCountries.has(normC)) return;
+              if (rule.severity === 'critical') {
+                hits.push({ ruleType: 'country', ruleId: rule.id, level: 'danger', source: 'Country Rules', country: rule.country, title: rule.country, action: rule.action, matchKind: 'Country Ban' });
+              } else if (rule.soccerOnly && (effectiveSport === 'BASKETBALL' || effectiveSport === 'OTHER')) {
+                hits.push({ ruleType: 'country', ruleId: rule.id, level: 'danger', source: 'Country Rules', country: rule.country, title: `${rule.country} (Non-Soccer)`, action: `DO NOT OFFER — ${rule.action}`, matchKind: 'Sport Restriction Ban' });
+              } else {
+                hits.push({ ruleType: 'country', ruleId: rule.id, level: 'warn', source: 'Country Rules', country: rule.country, title: rule.country, action: rule.action, matchKind: 'Conditional Rule' });
+              }
+            });
+
+            const uniqHits = [], hitKeys = new Set();
+            hits.forEach((h) => {
+              const k = `${h.ruleType}|${h.ruleId}`;
+              if (hitKeys.has(k)) return;
+              hitKeys.add(k); uniqHits.push(h); bumpHit(h.ruleType, h.ruleId, h.level);
+            });
+            uniqHits.sort((a, b) => (a.level !== b.level ? (a.level === 'danger' ? -1 : 1) : (a.ruleType === 'soccer' ? -1 : 1)));
+
+            const overrideKey = `${seg.sourceId}|${idx}|${norm.slice(0, 60)}`;
+            const override = state.overrides.get(overrideKey) || null;
+            const autoStatus = uniqHits.some((h) => h.level === 'danger') ? 'blocked' : (uniqHits.length > 0 ? 'cond' : 'clean');
+            let finalStatus = autoStatus;
+            if (override === 'block') finalStatus = 'blocked';
+            if (override === 'allow') finalStatus = autoStatus === 'cond' ? 'cond' : 'clean';
+
+            evaluated.push({
+              id: `${seg.sourceId}::${idx}`,
+              sourceId: seg.sourceId, shotId: seg.shotId, shotIndex: seg.shotIndex, shotName: seg.shotName,
+              lineIdx: idx, lineNum: idx + 1, globalOrder: globalOrder++,
+              rawText, norm, parsed, categories,
+              overrideKey, override, autoStatus, status: finalStatus,
+              bbox: item.bbox || null, hits: uniqHits,
+              detectedCountry: parsed.country || (activeCountries.size ? countryNormMap.get(Array.from(activeCountries)[0]).canonical : null)
+            });
+          });
+          seenThis.forEach((n) => seenInPrev.add(n));
+        });
+
+        state.noiseCount = noiseCount;
+        state.dupeCount = dupeCount;
+        state.ruleHitCounts = hitCounts;
+        return evaluated;
+      }
+
+      function evaluateAllSources(forceShow = false) {
+        if (!state.hasGenerated && !forceShow) return;
+        const segments = [];
+        state.screenshots.forEach((shot, sIdx) => {
+          if (shot.ocrLines.length) segments.push({ sourceId: shot.id, shotId: shot.id, shotIndex: sIdx + 1, shotName: shot.name, lines: shot.ocrLines });
+        });
+        if (state.manualText.trim()) {
+          segments.push({ sourceId: 'manual', shotId: null, shotIndex: null, shotName: 'Pasted Text', lines: state.manualText.split(/\r?\n/).map((text) => ({ text, bbox: null })) });
+        }
+        state.hasGenerated = true;
+        state.events = evaluateSegments(segments, $('chkDedupeShots').checked);
+        renderAll();
+      }
+
+      /* ------------------------------------------------------------------
+       * CELL VALUES & EXCEL EXPORT
+       * ------------------------------------------------------------------ */
+      function cleanCellStr(s) { return String(s ?? '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim(); }
+
+      function getDefaultAvailability(ev) {
+        if (ev.status === 'blocked') return 'No (Do Not Offer)';
+        if (ev.status === 'cond') return 'Conditional';
+        return 'Yes';
+      }
+
+      function getRowCells(ev) {
+        const edits = state.cellEdits.get(ev.overrideKey) || {};
+        const defaultNotes = ev.status === 'cond'
+          ? ev.hits.map((h) => h.action).join(' · ')
+          : (ev.override === 'allow' ? 'Manually allowed from blacklist' : 'No blacklist or restriction match');
+        return {
+          zone: cleanCellStr(edits.zone !== undefined ? edits.zone : state.zone) || state.zone,
+          ko: cleanCellStr(edits.ko !== undefined ? edits.ko : (ev.parsed.ko || '')) || 'TBA',
+          eventName: cleanCellStr(edits.eventName !== undefined ? edits.eventName : (ev.parsed.eventName || '')) || 'Unnamed Event',
+          country: cleanCellStr(edits.country !== undefined ? edits.country : (ev.parsed.country || '')) || 'Unlisted',
+          tournament: cleanCellStr(edits.tournament !== undefined ? edits.tournament : (ev.parsed.tournament || '')) || 'Unspecified',
+          available: cleanCellStr(edits.available !== undefined ? edits.available : getDefaultAvailability(ev)) || getDefaultAvailability(ev),
+          notes: cleanCellStr(edits.notes !== undefined ? edits.notes : defaultNotes) || 'No blacklist or restriction match'
+        };
+      }
+
+      function matchesFilter(ev, filter) {
+        if (filter === 'all') return true;
+        if (filter === 'clean') return ev.status === 'clean';
+        if (filter === 'cond') return ev.status === 'cond';
+        if (filter === 'soccer') return ev.hits.some((h) => h.level === 'danger' && h.ruleType === 'soccer');
+        if (filter === 'country') return ev.hits.some((h) => h.level === 'danger' && h.ruleType === 'country');
+        if (SPECIAL_CATEGORIES.includes(filter)) return ev.categories.includes(filter);
+        return true;
+      }
+
+      function getVisibleAvailableItems() {
+        const q = $('availSearch').value.trim().toLowerCase();
+        const eff = state.focusView === 'clean' ? 'clean' : (state.focusView === 'cond' ? 'cond' : state.availFilter);
+        return state.events
+          .filter((ev) => {
+            if (ev.status === 'blocked' || !matchesFilter(ev, eff)) return false;
+            if (!q) return true;
+            const c = getRowCells(ev);
+            return `${c.zone} ${c.ko} ${c.eventName} ${c.country} ${c.tournament} ${c.available} ${c.notes} ${ev.categories.join(' ')}`.toLowerCase().includes(q);
+          })
+          .sort((a, b) => (a.status !== b.status ? (a.status === 'clean' ? -1 : 1) : a.globalOrder - b.globalOrder));
+      }
+
+      function buildExcelClipboardPayload(items) {
+        const headers = ['ZONE', 'KO', 'Event Name', 'Category / Country', 'Tournament', 'Available', 'Notes'];
+        const thStyle = 'background-color:#b84a0c;color:#ffffff;font-weight:bold;text-align:center;border:1px solid #000000;padding:4px 8px;font-family:Calibri,Arial,sans-serif;font-size:11pt;white-space:nowrap;';
+        const tdBase = 'background-color:#ffffff;color:#000000;border:1px solid #000000;padding:4px 8px;font-family:Calibri,Arial,sans-serif;font-size:10pt;vertical-align:middle;';
+        const htmlRows = items.map((ev) => {
+          const c = getRowCells(ev);
+          const noteColor = ev.status === 'cond' ? 'color:#9a3412;font-weight:bold;' : '';
+          return `<tr>` +
+            `<td style="${tdBase}text-align:center;white-space:nowrap;">${escapeHtml(c.zone)}</td>` +
+            `<td style="${tdBase}text-align:center;white-space:nowrap;mso-number-format:'\\@';">${escapeHtml(c.ko)}</td>` +
+            `<td style="${tdBase}text-align:left;">${escapeHtml(c.eventName)}</td>` +
+            `<td style="${tdBase}text-align:left;font-weight:bold;">${escapeHtml(c.country)}</td>` +
+            `<td style="${tdBase}text-align:left;">${escapeHtml(c.tournament)}</td>` +
+            `<td style="${tdBase}text-align:center;font-weight:bold;">${escapeHtml(c.available)}</td>` +
+            `<td style="${tdBase}text-align:left;${noteColor}">${escapeHtml(c.notes)}</td></tr>`;
+        }).join('');
+        const html = `<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;border:1px solid #000000;"><thead><tr>${headers.map((h) => `<th style="${thStyle}">${h}</th>`).join('')}</tr></thead><tbody>${htmlRows}</tbody></table>`;
+        const tsv = [headers.join('\t'), ...items.map((ev) => { const c = getRowCells(ev); return [c.zone, c.ko, c.eventName, c.country, c.tournament, c.available, c.notes].join('\t'); })].join('\r\n');
+        return { html, tsv };
+      }
+
+      async function copyRichTable(items, successMsg) {
+        if (!items.length) return;
+        const { html, tsv } = buildExcelClipboardPayload(items);
+        if (navigator.clipboard && window.ClipboardItem) {
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([tsv], { type: 'text/plain' }) })]);
+            showToast(successMsg); return;
+          } catch (err) { console.warn('Rich clipboard fallback:', err); }
+        }
+        try {
+          const onCopy = (e) => { e.preventDefault(); e.clipboardData.setData('text/html', html); e.clipboardData.setData('text/plain', tsv); };
+          document.addEventListener('copy', onCopy);
+          const ok = document.execCommand('copy');
+          document.removeEventListener('copy', onCopy);
+          if (ok) { showToast(successMsg); return; }
+        } catch {}
+        await copyLines(tsv.split('\r\n'), successMsg);
+      }
+
+      /* ------------------------------------------------------------------
+       * RENDER UI
+       * ------------------------------------------------------------------ */
+      function updatePasteBoxUI() {
+        const shots = state.screenshots, count = shots.length;
+        const pending = shots.filter((s) => s.needsOcr).length;
+        const done = shots.filter((s) => s.status === 'done').length;
+        const errs = shots.filter((s) => s.status === 'error').length;
+        $('appRoot').classList.toggle('has-queue', count > 0);
+        $('pasteBox').classList.toggle('loaded', count > 0);
+        $('thumbStrip').classList.toggle('hidden', count === 0);
+        $('btnQuickInspect').classList.toggle('hidden', !count && !state.manualText.trim());
+        $('btnClear').classList.toggle('hidden', !count && !state.manualText.trim());
+
+        if (!count) {
+          $('pasteTitle').textContent = 'Paste Screenshots';
+          $('pasteSub').innerHTML = 'Press <kbd>Ctrl</kbd>+<kbd>V</kbd> repeatedly — auto-reads KO · Fixture · Category/Country · Tournament';
+          $('thumbStrip').innerHTML = '';
+          if (!state.isScanning) { $('btnGenerate').classList.remove('pulse'); $('genSub').textContent = state.manualText.trim() ? 'Check pasted text' : 'Cross-check screenshots'; }
+        } else {
+          $('pasteTitle').textContent = count === 1 ? '1 Screenshot Queued' : `${count} Screenshots Queued`;
+          const meta = [];
+          if (done) meta.push(`${done} scanned`);
+          if (pending) meta.push(`${pending} pending`);
+          if (errs) meta.push(`${errs} failed`);
+          meta.push('Ctrl+V to add more');
+          $('pasteSub').textContent = meta.join(' · ');
+          const strip = $('thumbStrip');
+          strip.innerHTML = shots.map((s, idx) => `
+            <div class="thumb-item status-${s.status}" data-open-shot="${escapeHtml(s.id)}" title="Img #${idx + 1}: ${escapeHtml(s.name)}">
+              <img src="${s.url}" alt="Screenshot ${idx + 1}" />
+              <span class="thumb-dot"></span><span class="thumb-idx">#${idx + 1}</span>
+              <button class="thumb-del" type="button" data-del-shot="${escapeHtml(s.id)}">×</button>
+            </div>`).join('') + `<button class="thumb-add" type="button" id="btnThumbAdd">+</button>`;
+          strip.querySelectorAll('[data-open-shot]').forEach((item) => item.addEventListener('click', (e) => {
+            if (e.target.closest('[data-del-shot]')) return;
+            e.stopPropagation(); state.inspectorTarget = item.getAttribute('data-open-shot'); openInspector();
+          }));
+          strip.querySelectorAll('[data-del-shot]').forEach((btn) => btn.addEventListener('click', (e) => { e.stopPropagation(); removeScreenshot(btn.getAttribute('data-del-shot')); }));
+          $('btnThumbAdd')?.addEventListener('click', (e) => { e.stopPropagation(); $('fileInput').click(); });
+          if (!state.isScanning) {
+            $('btnGenerate').classList.toggle('pulse', pending > 0);
+            $('genSub').textContent = pending > 0 ? `Scan ${pending} new image${pending === 1 ? '' : 's'}` : `${count} image${count === 1 ? '' : 's'} checked`;
+          }
+        }
+      }
+
+      function renderAll() { applyFocusLayout(); updatePasteBoxUI(); renderTelemetry(); renderGuide(); renderAvailable(); renderBlocked(); drawCanvas(); }
+
+      function renderTelemetry() {
+        const total = state.events.length;
+        const avail = state.events.filter((e) => e.status !== 'blocked');
+        const clean = state.events.filter((e) => e.status === 'clean').length;
+        const cond = state.events.filter((e) => e.status === 'cond').length;
+        const blocked = state.events.filter((e) => e.status === 'blocked');
+
+        $('kpiTotal').textContent = total;
+        $('kpiClean').textContent = clean;
+        $('kpiCond').textContent = cond;
+        $('kpiBlocked').textContent = blocked.length;
+        $('cntAvailAll').textContent = avail.length;
+        $('cntAvailClean').textContent = clean;
+        $('cntAvailCond').textContent = cond;
+        SPECIAL_CATEGORIES.forEach((cat) => {
+          $('cntAvail' + cat).textContent = avail.filter((e) => e.categories.includes(cat)).length;
+          $('cntBlocked' + cat).textContent = blocked.filter((e) => e.categories.includes(cat)).length;
+        });
+        $('cntBlockedAll').textContent = blocked.length;
+        $('cntBlockedSoccer').textContent = blocked.filter((e) => e.hits.some((h) => h.level === 'danger' && h.ruleType === 'soccer')).length;
+        $('cntBlockedCountry').textContent = blocked.filter((e) => e.hits.some((h) => h.level === 'danger' && h.ruleType === 'country')).length;
+        $('cntGuideHits').textContent = state.ruleHitCounts.size;
+
+        $('btnCopyAvailable').disabled = !state.hasGenerated || getVisibleAvailableItems().length === 0;
+        $('btnCopyBlocked').disabled = !state.hasGenerated || blocked.length === 0;
+        $('btnCopyFull').disabled = !state.hasGenerated || total === 0;
+        if (!state.isScanning && state.hasGenerated) {
+          $('statusBanner').textContent = blocked.length > 0 ? `${blocked.length} Do Not Offer event${blocked.length === 1 ? '' : 's'}` : `Clear (${avail.length} available)`;
+        }
+        const notes = [];
+        if (state.noiseCount > 0) notes.push(`${state.noiseCount} divider/junk row${state.noiseCount === 1 ? '' : 's'} filtered`);
+        if (state.dupeCount > 0) notes.push(`${state.dupeCount} overlap duplicate${state.dupeCount === 1 ? '' : 's'} skipped`);
+        $('noiseNote').textContent = notes.length ? `${notes.join(' · ')}. Always verify tiny fonts visually.` : 'Always double-check tiny or stylized screenshot fonts visually.';
+      }
+
+      function renderGuide() {
+        const q = $('guideSearch').value.trim().toLowerCase(), filter = state.guideFilter, parts = [];
+        if (filter === 'all' || filter === 'countries' || filter === 'hits') {
+          const items = state.countryRules.filter((r) => (filter !== 'hits' || state.ruleHitCounts.get(`country|${r.id}`)) && (!q || `${r.country} ${r.sport} ${r.action}`.toLowerCase().includes(q)));
+          if (items.length) {
+            const anyHit = items.some((r) => state.ruleHitCounts.has(`country|${r.id}`));
+            const collapsed = !q && filter !== 'hits' && state.collapsedGroups.has('__countries__');
+            parts.push(`<div class="guide-section-label"><span>Country Policies</span><span>${items.length}</span></div>`);
+            parts.push(`<div class="guide-group${anyHit ? ' has-hit' : ''}${collapsed ? ' collapsed' : ''}" data-group="__countries__">
+              <button class="guide-group-head" type="button" data-toggle-group="__countries__"><span class="guide-group-name"><span class="guide-caret">▾</span> Restricted Countries</span><span class="badge cyan">${items.length}</span></button>
+              <div class="guide-items">${items.map((r) => {
+                const hit = state.ruleHitCounts.get(`country|${r.id}`);
+                const pill = r.severity === 'critical' ? '<span class="badge danger">Remove All</span>' : r.severity === 'warning' ? '<span class="badge warn">Restricted</span>' : '<span class="badge cyan">Exception</span>';
+                return `<div class="guide-row${hit ? (hit.severity === 'danger' ? ' is-hit' : ' is-hit-warn') : ''}" data-rule-key="country|${escapeHtml(r.id)}"><div class="guide-row-main"><div class="guide-row-title">${escapeHtml(r.country)}</div><div class="guide-row-sub">${escapeHtml(r.action)}</div></div>${hit ? `<span class="badge ${hit.severity === 'danger' ? 'hit' : 'hit-warn'}">×${hit.count}</span>` : pill}</div>`;
+              }).join('')}</div></div>`);
+          }
+        }
+        if (filter === 'all' || filter === 'soccer' || filter === 'hits') {
+          const items = state.soccerBlacklist.filter((r) => (filter !== 'hits' || state.ruleHitCounts.get(`soccer|${r.id}`)) && (!q || `${r.country} ${r.tournament}`.toLowerCase().includes(q)));
+          if (items.length) {
+            parts.push(`<div class="guide-section-label"><span>Soccer Blacklist</span><span>${items.length}</span></div>`);
+            const grouped = new Map();
+            items.forEach((r) => { const arr = grouped.get(r.country) || []; arr.push(r); grouped.set(r.country, arr); });
+            grouped.forEach((rows, country) => {
+              const gKey = `soccer:${country}`, anyHit = rows.some((r) => state.ruleHitCounts.has(`soccer|${r.id}`));
+              const collapsed = !q && filter !== 'hits' && !anyHit && state.collapsedGroups.has(gKey);
+              const hitSum = rows.reduce((a, r) => a + (state.ruleHitCounts.get(`soccer|${r.id}`)?.count || 0), 0);
+              parts.push(`<div class="guide-group${anyHit ? ' has-hit' : ''}${collapsed ? ' collapsed' : ''}" data-group="${escapeHtml(gKey)}">
+                <button class="guide-group-head" type="button" data-toggle-group="${escapeHtml(gKey)}"><span class="guide-group-name"><span class="guide-caret">▾</span> ${escapeHtml(country)}</span><span style="display:flex;gap:4px;">${hitSum ? `<span class="badge hit">×${hitSum}</span>` : ''}<span class="badge danger">${rows.length}</span></span></button>
+                <div class="guide-items">${rows.map((r) => {
+                  const hit = state.ruleHitCounts.get(`soccer|${r.id}`);
+                  return `<div class="guide-row${hit ? (hit.severity === 'danger' ? ' is-hit' : ' is-hit-warn') : ''}" data-rule-key="soccer|${escapeHtml(r.id)}"><div class="guide-row-main"><div class="guide-row-title">${escapeHtml(r.tournament)}</div><div class="guide-row-sub">${r.allTournaments ? 'Entire country ban' : (r.generic ? 'Country-context match' : 'Direct match')}</div></div>${hit ? `<span class="badge ${hit.severity === 'danger' ? 'hit' : 'hit-warn'}">×${hit.count}</span>` : ''}</div>`;
+                }).join('')}</div></div>`);
+            });
+          }
+        }
+        $('guideList').innerHTML = parts.length ? parts.join('') : `<div class="empty-state"><strong>No matching rules</strong></div>`;
+        $('guideList').querySelectorAll('[data-toggle-group]').forEach((btn) => btn.addEventListener('click', () => {
+          const k = btn.getAttribute('data-toggle-group');
+          state.collapsedGroups.has(k) ? state.collapsedGroups.delete(k) : state.collapsedGroups.add(k);
+          btn.closest('.guide-group').classList.toggle('collapsed');
+        }));
+      }
+
+      function renderAvailable() {
+        const el = $('availableList');
+        if (!state.hasGenerated) {
+          el.innerHTML = `<div class="empty-state"><div class="empty-icon">✓</div><strong>No events generated yet</strong>Paste screenshots above and click <b>Generate</b>. The scanner detects the exact vertical table borders to log <b>KO</b>, <b>Event Name (Home vs Away)</b>, <b>Category / Country</b>, and <b>Tournament</b> with zero dropped teams.</div>`;
+          return;
+        }
+        const items = getVisibleAvailableItems();
+        if (!items.length) {
+          el.innerHTML = `<div class="empty-state"><strong>No events to display</strong>Try changing the filter or search above.</div>`;
+          return;
+        }
+        const multiShot = state.screenshots.length > 1;
+        const rowsHtml = items.map((ev) => {
+          const c = getRowCells(ev);
+          const isCond = ev.status === 'cond';
+          return `<tr class="${isCond ? 'is-cond' : ''}${state.activeEventId === ev.id ? ' active' : ''}" data-ev-id="${escapeHtml(ev.id)}">
+            <td class="col-zone" contenteditable="true" spellcheck="false" data-edit-ev="${escapeHtml(ev.id)}" data-edit-field="zone">${escapeHtml(c.zone)}</td>
+            <td class="col-ko" contenteditable="true" spellcheck="false" data-edit-ev="${escapeHtml(ev.id)}" data-edit-field="ko">${escapeHtml(c.ko)}</td>
+            <td class="col-event" contenteditable="true" spellcheck="false" data-edit-ev="${escapeHtml(ev.id)}" data-edit-field="eventName">${escapeHtml(c.eventName)}</td>
+            <td class="col-country" contenteditable="true" spellcheck="false" data-edit-ev="${escapeHtml(ev.id)}" data-edit-field="country">${escapeHtml(c.country)}</td>
+            <td class="col-tournament" contenteditable="true" spellcheck="false" data-edit-ev="${escapeHtml(ev.id)}" data-edit-field="tournament">${escapeHtml(c.tournament)}</td>
+            <td class="col-avail ${isCond ? 'avail-cond' : 'avail-yes'}" contenteditable="true" spellcheck="false" data-edit-ev="${escapeHtml(ev.id)}" data-edit-field="available">${escapeHtml(c.available)}</td>
+            <td class="col-notes">
+              <span contenteditable="true" spellcheck="false" data-edit-ev="${escapeHtml(ev.id)}" data-edit-field="notes" style="display:block;outline:none;">${escapeHtml(c.notes)}</span>
+              <span class="row-hover-tools" contenteditable="false">
+                ${multiShot && ev.shotIndex ? `<span class="shot-mini-tag">#${ev.shotIndex}</span>` : ''}
+                ${ev.bbox ? `<button class="sheet-action-btn" type="button" data-inspect-ev="${escapeHtml(ev.id)}">Box</button>` : ''}
+                <button class="sheet-action-btn flag" type="button" data-override-block="${escapeHtml(ev.id)}">Flag</button>
+              </span>
+            </td>
+          </tr>`;
+        }).join('');
+
+        el.innerHTML = `<div class="excel-table-wrap"><table class="excel-table"><thead><tr>
+          <th class="col-zone">ZONE</th><th class="col-ko">KO</th><th class="col-event">Event Name</th>
+          <th class="col-country">Category / Country</th><th class="col-tournament">Tournament</th><th class="col-avail">Available</th>
+          <th class="col-notes" style="padding-right:9px;">Notes</th>
+        </tr></thead><tbody>${rowsHtml}</tbody></table></div>
+        <div class="excel-hint"><span>Click any cell to edit · Hover a row for # / Box / Flag.</span><span><b>Copy List</b> preserves Excel formatting &amp; column order.</span></div>`;
+
+        el.querySelectorAll('[data-edit-ev]').forEach((cell) => {
+          cell.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); cell.blur(); } });
+          cell.addEventListener('blur', () => {
+            const ev = state.events.find((x) => x.id === cell.getAttribute('data-edit-ev')); if (!ev) return;
+            const field = cell.getAttribute('data-edit-field');
+            const val = cleanCellStr(cell.textContent);
+            const prev = state.cellEdits.get(ev.overrideKey) || {};
+            if (val) { prev[field] = val; state.cellEdits.set(ev.overrideKey, prev); cell.textContent = val; }
+            else { delete prev[field]; state.cellEdits.set(ev.overrideKey, prev); cell.textContent = getRowCells(ev)[field]; }
+          });
+        });
+        el.querySelectorAll('[data-override-block]').forEach((btn) => btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const ev = state.events.find((x) => x.id === btn.getAttribute('data-override-block')); if (!ev) return;
+          state.overrides.set(ev.overrideKey, 'block'); evaluateAllSources(); showToast('Moved to List of Blacklisted');
+        }));
+        el.querySelectorAll('[data-inspect-ev]').forEach((btn) => btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const ev = state.events.find((x) => x.id === btn.getAttribute('data-inspect-ev')); if (!ev) return;
+          state.activeEventId = ev.id; if (ev.shotId) state.inspectorTarget = ev.shotId; openInspector();
+        }));
+      }
+
+      function renderBlocked() {
+        const el = $('blockedList');
+        if (!state.hasGenerated) {
+          el.innerHTML = `<div class="empty-state"><div class="empty-icon">⊘</div><strong>Zero blocked events yet</strong>Flagged <b>DO NOT OFFER</b> events appear here.</div>`;
+          return;
+        }
+        const q = $('blockedSearch').value.trim().toLowerCase(), filter = state.blockedFilter;
+        const items = state.events.filter((ev) => ev.status === 'blocked' && matchesFilter(ev, filter) && (!q || `${ev.parsed.country} ${ev.parsed.tournament} ${ev.parsed.eventName} ${ev.hits.map((h) => `${h.title} ${h.action}`).join(' ')}`.toLowerCase().includes(q)));
+        if (!items.length) { el.innerHTML = `<div class="empty-state"><strong>No blacklisted events found</strong></div>`; return; }
+        const multiShot = state.screenshots.length > 1;
+        const rowsHtml = items.map((ev) => {
+          const primary = ev.hits.find((h) => h.level === 'danger') || ev.hits[0] || null;
+          const catBadges = ev.categories.map((cat) => `<span class="badge cat">${escapeHtml(cat)}</span>`).join('');
+          return `<div class="lineup-row is-blocked${state.activeEventId === ev.id ? ' active' : ''}" data-blocked-row="${escapeHtml(ev.id)}">
+            <div class="lineup-row-main">
+              <div class="lineup-row-title">${escapeHtml(primary ? `${primary.country} — ${primary.title}` : 'Manual Flag')} <span class="lineup-row-meta">· ${multiShot && ev.shotIndex ? `Img #${ev.shotIndex} · ` : ''}Line ${ev.lineNum}</span></div>
+              <div class="lineup-row-sub">${escapeHtml(primary ? primary.action : 'DO NOT OFFER')}</div>
+              <div class="lineup-row-raw">${escapeHtml(ev.parsed.ko ? `${ev.parsed.ko} · ` : '')}${escapeHtml(ev.parsed.eventName)} · ${escapeHtml(ev.parsed.country || '')} · ${escapeHtml(ev.parsed.tournament || '')}</div>
+            </div>
+            <div class="lineup-row-side"><span class="badge danger">Do Not Offer</span>${catBadges}
+              <div class="lineup-micro-actions">
+                ${ev.bbox ? `<button class="micro-btn" type="button" data-inspect-ev="${escapeHtml(ev.id)}">Box</button>` : ''}
+                <button class="micro-btn allow" type="button" data-override-allow="${escapeHtml(ev.id)}">Allow</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+        el.innerHTML = `<div class="guide-section-label"><span>Do Not Offer</span><span>${items.length}</span></div><div class="lineup-group is-blocked"><div class="lineup-items">${rowsHtml}</div></div>`;
+        el.querySelectorAll('[data-blocked-row]').forEach((row) => row.addEventListener('click', () => {
+          const ev = state.events.find((x) => x.id === row.getAttribute('data-blocked-row')); if (!ev) return;
+          state.activeEventId = ev.id;
+          const p = ev.hits.find((h) => h.level === 'danger') || ev.hits[0];
+          if (p) jumpToGuideRule(p.ruleType, p.ruleId); else renderBlocked();
+        }));
+        el.querySelectorAll('[data-override-allow]').forEach((btn) => btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const ev = state.events.find((x) => x.id === btn.getAttribute('data-override-allow')); if (!ev) return;
+          state.overrides.set(ev.overrideKey, 'allow'); evaluateAllSources(); showToast('Moved to Available to Offer');
+        }));
+        el.querySelectorAll('[data-inspect-ev]').forEach((btn) => btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const ev = state.events.find((x) => x.id === btn.getAttribute('data-inspect-ev')); if (!ev) return;
+          state.activeEventId = ev.id; if (ev.shotId) state.inspectorTarget = ev.shotId; openInspector();
+        }));
+      }
+
+      function jumpToGuideRule(ruleType, ruleId) {
+        if (state.focusView !== null) { state.focusView = null; syncChipUI(); renderAll(); }
+        if (state.guideFilter !== 'all' && state.guideFilter !== 'hits') setGuideFilter('all');
+        const row = $('guideList').querySelector(`[data-rule-key="${CSS.escape(`${ruleType}|${ruleId}`)}"]`);
+        if (!row) return;
+        row.closest('.guide-group')?.classList.remove('collapsed');
+        row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash');
+      }
+
+      /* ------------------------------------------------------------------
+       * OCR PIPELINE (With vertical border crop + upscale)
+       * ------------------------------------------------------------------ */
+      function buildOcrCanvas(img, gridLines) {
+        const enhance = $('chkEnhance').checked;
+        const autoInvert = $('chkAutoInvert').checked;
+        const forceInvert = $('chkForceInvert').checked;
+        const colCrop = $('chkColumnCrop').checked;
+
+        const cropX = colCrop ? Math.max(0, (gridLines?.timeX ? gridLines.timeX - 2 : Math.round(img.naturalWidth * 0.036))) : 0;
+        const rightEdge = colCrop ? (gridLines?.prodX ? Math.min(img.naturalWidth, gridLines.prodX + 2) : Math.round(img.naturalWidth * 0.885)) : img.naturalWidth;
+        const cropW = Math.max(10, rightEdge - cropX);
+        const cropH = img.naturalHeight;
+
+        let scale = 1;
+        if (enhance && cropW < 1800) scale = Math.min(2.2, 2600 / cropW);
+        else if (cropW > 2800) scale = 2800 / cropW;
+
+        const w = Math.max(1, Math.round(cropW * scale));
+        const h = Math.max(1, Math.round(cropH * scale));
+        const off = document.createElement('canvas');
+        off.width = w; off.height = h;
+        const ctx = off.getContext('2d');
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, cropX, 0, cropW, cropH, 0, 0, w, h);
+
+        if (enhance || autoInvert || forceInvert) {
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+          let sum = 0, cnt = 0;
+          const step = Math.max(4, Math.floor(d.length / 40000) * 4);
+          for (let i = 0; i < d.length; i += step) { sum += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; cnt++; }
+          const avgLum = cnt ? sum / cnt : 255;
+          const invert = forceInvert || (autoInvert && avgLum < 115);
+          const contrast = enhance ? 1.45 : 1.0;
+          for (let i = 0; i < d.length; i += 4) {
+            let v = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            if (invert) v = 255 - v;
+            v = Math.max(0, Math.min(255, (v - 128) * contrast + 128));
+            d[i] = d[i + 1] = d[i + 2] = v;
+          }
+          ctx.putImageData(imgData, 0, 0);
+        }
+        return { canvas: off, scale, cropX };
+      }
+
+      async function ensureWorker(onProgress) {
+        if (state.worker) return state.worker;
+        if (typeof Tesseract === 'undefined' || typeof Tesseract.createWorker !== 'function') throw new Error('Tesseract.js CDN not loaded');
+        state.worker = await Tesseract.createWorker('eng', 1, { logger: onProgress });
+        return state.worker;
+      }
+
+      function setGenerateScanning(scanning, labelText, pct) {
+        const btn = $('btnGenerate');
+        btn.classList.toggle('scanning', scanning); btn.disabled = scanning;
+        if (scanning) btn.classList.remove('pulse');
+        if (typeof labelText === 'string') $('genSub').textContent = labelText;
+        if (typeof pct === 'number') $('genProgressFill').style.width = `${Math.max(4, Math.min(100, pct))}%`;
+      }
+
+      function clearShotMetadata(shotId) {
+        const p = `${shotId}|`;
+        for (const k of Array.from(state.overrides.keys())) if (k.startsWith(p)) state.overrides.delete(k);
+        for (const k of Array.from(state.cellEdits.keys())) if (k.startsWith(p)) state.cellEdits.delete(k);
+      }
+
+      async function handleGenerate() {
+        if (state.isScanning) return;
+        const pending = state.screenshots.filter((s) => s.needsOcr);
+        if (pending.length) {
+          const seq = ++state.scanSeq;
+          state.isScanning = true;
+          let completed = 0, failed = 0, curP = 0;
+          setGenerateScanning(true, `Preparing 1/${pending.length}...`, 4);
+          try {
+            const worker = await ensureWorker((m) => {
+              if (seq !== state.scanSeq) return;
+              curP = typeof m.progress === 'number' ? m.progress : curP;
+              setGenerateScanning(true, `Img ${Math.min(completed + 1, pending.length)}/${pending.length} · ${Math.round(curP * 100)}%`, Math.round(((completed + curP) / pending.length) * 100));
+            });
+            for (const shot of pending) {
+              if (seq !== state.scanSeq) break;
+              shot.status = 'scanning'; updatePasteBoxUI();
+              try {
+                const gridLines = detectVerticalGridlines(shot.img);
+                const { canvas: ocrCanvas, scale, cropX } = buildOcrCanvas(shot.img, gridLines);
+                const { data } = await worker.recognize(ocrCanvas);
+                if (seq !== state.scanSeq) break;
+                const words = collectWordsFromOcrData(data, scale, cropX);
+                const { lines: colLines, bounds } = parseColumnAwareRows(words, shot.width, gridLines);
+                shot.detectedBounds = bounds;
+                shot.ocrLines = colLines.length ? colLines : String(data.text || '').split(/\r?\n/).filter((l) => l.trim()).map((text) => ({ text, bbox: null }));
+                shot.needsOcr = false; shot.status = 'done';
+                state.hasGenerated = true; evaluateAllSources(true);
+              } catch (err) { console.error(err); shot.status = 'error'; failed++; updatePasteBoxUI(); }
+              completed++;
+              setGenerateScanning(true, `Scanned ${completed}/${pending.length}...`, Math.round((completed / pending.length) * 100));
+            }
+            if (seq === state.scanSeq) {
+              state.isScanning = false; setGenerateScanning(false, 'Cross-check complete', 0);
+              if (failed) showToast(`Finished with ${failed} failed image(s)`);
+              else showToast(`Scanned ${pending.length} image(s) cleanly`);
+              if ($('inspectorModal').classList.contains('open')) renderInspectorUI();
+              renderAll();
+            }
+          } catch (err) {
+            pending.forEach((s) => { s.status = 'error'; });
+            $('offlineNotice').classList.add('show');
+            showToast('OCR unavailable — use Paste Text / Inspect');
+          } finally { if (seq === state.scanSeq) { state.isScanning = false; setGenerateScanning(false, 'Cross-check complete', 0); updatePasteBoxUI(); } }
+          return;
+        }
+        if (!state.screenshots.some((s) => s.ocrLines.length) && !state.manualText.trim()) { showToast('Paste screenshots or text first'); return; }
+        evaluateAllSources(true); showToast('Updated results');
+      }
+
+      async function addImageFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f && f.type.startsWith('image/'));
+        if (!files.length) { showToast('Please paste or select valid image file(s)'); return; }
+        const results = await Promise.all(files.map((file) => {
+          const url = URL.createObjectURL(file);
+          return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => resolve({ ok: true, file, url, img });
+            img.onerror = () => { URL.revokeObjectURL(url); resolve({ ok: false }); };
+            img.src = url;
+          });
+        }));
+        let added = 0;
+        results.forEach((res) => {
+          if (!res.ok) return;
+          const id = `img-${Date.now()}-${++state.shotSeq}`;
+          state.screenshots.push({ id, name: res.file.name || `Screenshot ${state.screenshots.length + 1}`, img: res.img, url: res.url, width: res.img.naturalWidth, height: res.img.naturalHeight, needsOcr: true, ocrLines: [], detectedBounds: null, status: 'pending' });
+          if (state.screenshots.length === 1) state.inspectorTarget = id;
+          added++;
+        });
+        if (!added) return;
+        updatePasteBoxUI();
+        if ($('inspectorModal').classList.contains('open')) renderInspectorUI();
+        showToast(`Added ${added} screenshot${added === 1 ? '' : 's'} — click Generate`);
+      }
+
+      function removeScreenshot(id) {
+        const idx = state.screenshots.findIndex((s) => s.id === id);
+        if (idx === -1) return;
+        URL.revokeObjectURL(state.screenshots[idx].url);
+        state.screenshots.splice(idx, 1); clearShotMetadata(id);
+        if (!state.screenshots.length && !state.manualText.trim()) { clearWorkspace(); return; }
+        updatePasteBoxUI();
+        if (state.hasGenerated) evaluateAllSources();
+        if ($('inspectorModal').classList.contains('open')) renderInspectorUI();
+      }
+
+      function clearWorkspace() {
+        state.scanSeq++;
+        state.screenshots.forEach((s) => URL.revokeObjectURL(s.url));
+        state.screenshots = []; state.manualText = ''; state.inspectorTarget = 'manual';
+        state.events = []; state.ruleHitCounts = new Map(); state.overrides.clear(); state.cellEdits.clear();
+        state.focusView = null; state.availFilter = 'all'; state.blockedFilter = 'all';
+        state.activeEventId = null; state.hasGenerated = false; state.noiseCount = 0; state.dupeCount = 0; state.isScanning = false;
+        syncChipUI(); $('rawText').value = ''; $('fileInput').value = '';
+        $('btnGenerate').classList.remove('pulse', 'scanning'); $('btnGenerate').disabled = false;
+        $('genSub').textContent = 'Cross-check screenshots'; $('statusBanner').textContent = 'Ready';
+        renderAll();
+      }
+
+      function commitInspectorDraft() {
+        const text = $('rawText').value;
+        if (state.inspectorTarget === 'manual') { state.manualText = text; return; }
+        const shot = state.screenshots.find((s) => s.id === state.inspectorTarget);
+        if (!shot || (shot.needsOcr && !text.trim())) return;
+        shot.ocrLines = text.split(/\r?\n/).map((lineText) => ({ text: lineText, bbox: null, structured: null }));
+        if (shot.needsOcr && text.trim()) { shot.needsOcr = false; shot.status = 'done'; }
+      }
+
+      function renderInspectorUI() {
+        const tabsEl = $('inspectorTabs');
+        tabsEl.innerHTML = state.screenshots.map((s, idx) => `<button class="itab${state.inspectorTarget === s.id ? ' active' : ''}" type="button" data-itab="${escapeHtml(s.id)}"><span class="itab-dot ${s.status}"></span>#${idx + 1}</button>`).join('') +
+          `<button class="itab${state.inspectorTarget === 'manual' ? ' active' : ''}" type="button" data-itab="manual">Pasted Text</button>` +
+          `<button class="btn btn-sm" type="button" id="btnInspectorAddImg" style="margin-left:auto;">+ Add Images</button>`;
+        tabsEl.querySelectorAll('[data-itab]').forEach((b) => b.addEventListener('click', () => { commitInspectorDraft(); state.inspectorTarget = b.getAttribute('data-itab'); renderInspectorUI(); }));
+        $('btnInspectorAddImg')?.addEventListener('click', () => $('fileInput').click());
+        const shot = state.screenshots.find((s) => s.id === state.inspectorTarget) || null;
+        $('btnZoomToggle').disabled = !shot; $('btnRescanShot').disabled = !shot; $('btnRemoveShot').disabled = !shot; $('btnRescanAll').disabled = !state.screenshots.length;
+        $('rawText').value = shot ? shot.ocrLines.map((l) => l.text).join('\n') : state.manualText;
+        $('inspectorImgMeta').textContent = shot ? `${shot.width}×${shot.height}px` : '';
+        drawCanvas();
+      }
+
+      function drawCanvas() {
+        const canvas = $('previewCanvas'), empty = $('canvasEmptyMsg');
+        const shot = state.screenshots.find((s) => s.id === state.inspectorTarget) || null;
+        if (!shot) { canvas.classList.add('hidden'); empty.classList.remove('hidden'); return; }
+        canvas.classList.remove('hidden'); empty.classList.add('hidden');
+        canvas.width = shot.img.naturalWidth; canvas.height = shot.img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(shot.img, 0, 0);
+        if (!$('chkShowBoxes').checked) return;
+
+        // Draw detected vertical column divider lines (cyan dashed) so you can verify exact alignment
+        if (shot.detectedBounds) {
+          const b = shot.detectedBounds;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+          ctx.setLineDash([8, 6]);
+          ctx.lineWidth = Math.max(2, canvas.width / 650);
+          [b.timeX, b.fixX, b.awayX, b.detX, b.tournX, b.prodX].forEach((x) => {
+            if (typeof x !== 'number') return;
+            ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        state.events.filter((ev) => ev.shotId === shot.id && ev.bbox).forEach((ev) => {
+          const { x0, y0, x1, y1 } = ev.bbox;
+          ctx.strokeStyle = ev.status === 'blocked' ? '#f43f5e' : (ev.status === 'cond' ? '#f59e0b' : '#10b981');
+          ctx.lineWidth = Math.max(2, canvas.width / 500);
+          ctx.strokeRect(x0 - 2, y0 - 2, (x1 - x0) + 4, (y1 - y0) + 4);
+        });
+      }
+
+      function renderManageTables() {
+        $('manageCountryTbody').innerHTML = state.countryRules.map((r) => `<tr><td><b>${escapeHtml(r.country)}</b></td><td>${escapeHtml(r.action)}</td><td><button class="btn btn-sm btn-danger" type="button" data-del-country="${escapeHtml(r.id)}">Delete</button></td></tr>`).join('');
+        $('manageSoccerTbody').innerHTML = state.soccerBlacklist.map((r) => `<tr><td><b>${escapeHtml(r.country)}</b></td><td>${escapeHtml(r.tournament)}</td><td><button class="btn btn-sm btn-danger" type="button" data-del-soccer="${escapeHtml(r.id)}">Delete</button></td></tr>`).join('');
+        $('manageCountryTbody').querySelectorAll('[data-del-country]').forEach((b) => b.addEventListener('click', () => { state.countryRules = state.countryRules.filter((r) => r.id !== b.getAttribute('data-del-country')); saveRules(); renderManageTables(); renderGuide(); }));
+        $('manageSoccerTbody').querySelectorAll('[data-del-soccer]').forEach((b) => b.addEventListener('click', () => { state.soccerBlacklist = state.soccerBlacklist.filter((r) => r.id !== b.getAttribute('data-del-soccer')); saveRules(); renderManageTables(); renderGuide(); }));
+      }
+
+      function openInspector() { $('inspectorModal').classList.add('open'); renderInspectorUI(); }
+      function closeInspector() { commitInspectorDraft(); $('inspectorModal').classList.remove('open'); updatePasteBoxUI(); }
+      function openManage() { renderManageTables(); $('manageModal').classList.add('open'); }
+      function closeManage() { $('manageModal').classList.remove('open'); }
+      function setGuideFilter(v) { state.guideFilter = v; $('guideChips').querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.getAttribute('data-guide-filter') === v)); renderGuide(); }
+      async function copyLines(lines, msg) { try { await navigator.clipboard.writeText(lines.join('\n')); showToast(msg); } catch { showToast('Clipboard blocked'); } }
+
+      function initEvents() {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme === 'light' || savedTheme === 'dark') { document.documentElement.setAttribute('data-theme', savedTheme); $('btnTheme').textContent = savedTheme === 'dark' ? 'Light' : 'Dark'; }
+        $('btnTheme').addEventListener('click', () => {
+          const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next); $('btnTheme').textContent = next === 'dark' ? 'Light' : 'Dark';
+          try { localStorage.setItem(THEME_KEY, next); } catch {}
+        });
+        const savedZone = localStorage.getItem(ZONE_KEY);
+        if (savedZone) { state.zone = savedZone; $('zoneSelect').value = savedZone; }
+        $('zoneSelect').addEventListener('change', (e) => { state.zone = e.target.value; try { localStorage.setItem(ZONE_KEY, state.zone); } catch {} if (state.hasGenerated) renderAvailable(); });
+
+        window.addEventListener('paste', (e) => {
+          const imgs = Array.from(e.clipboardData?.items || []).filter((i) => i.type.startsWith('image/')).map((i) => i.getAsFile()).filter(Boolean);
+          if (imgs.length) { e.preventDefault(); addImageFiles(imgs); }
+        });
+        window.addEventListener('keydown', (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); if ($('inspectorModal').classList.contains('open')) closeInspector(); handleGenerate(); }
+          else if (e.key === 'Escape') { closeInspector(); closeManage(); if (state.focusView) setFocusView(null); }
+        });
+
+        $('kpiBtnTotal').addEventListener('click', () => { if (state.focusView) setFocusView(null); });
+        $('kpiBtnClean').addEventListener('click', () => setFocusView('clean'));
+        $('kpiBtnCond').addEventListener('click', () => setFocusView('cond'));
+        $('kpiBtnBlocked').addEventListener('click', () => setFocusView('blocked'));
+        $('btnExitFocusAvail').addEventListener('click', () => setFocusView(null));
+        $('btnExitFocusBlocked').addEventListener('click', () => setFocusView(null));
+
+        const pb = $('pasteBox');
+        pb.addEventListener('click', (e) => { if (!e.target.closest('button') && !e.target.closest('.thumb-strip')) $('fileInput').click(); });
+        $('fileInput').addEventListener('change', (e) => { if (e.target.files?.length) { addImageFiles(e.target.files); e.target.value = ''; } });
+        ['dragenter', 'dragover'].forEach((ev) => pb.addEventListener(ev, (e) => { e.preventDefault(); pb.classList.add('dragover'); }));
+        ['dragleave', 'drop'].forEach((ev) => pb.addEventListener(ev, (e) => { e.preventDefault(); pb.classList.remove('dragover'); }));
+        pb.addEventListener('drop', (e) => { if (e.dataTransfer?.files?.length) addImageFiles(e.dataTransfer.files); });
+
+        $('btnQuickInspect').addEventListener('click', (e) => { e.stopPropagation(); openInspector(); });
+        $('btnClear').addEventListener('click', (e) => { e.stopPropagation(); clearWorkspace(); showToast('Cleared'); });
+        $('btnGenerate').addEventListener('click', handleGenerate);
+        $('btnSample').addEventListener('click', () => { state.manualText = SAMPLE_LINES; state.inspectorTarget = 'manual'; evaluateAllSources(true); showToast('Sample loaded'); });
+        $('btnOpenInspector').addEventListener('click', openInspector);
+        $('btnCloseInspector').addEventListener('click', closeInspector);
+        $('btnOpenManage').addEventListener('click', openManage);
+        $('btnCloseManage').addEventListener('click', closeManage);
+        $('btnDismissNotice').addEventListener('click', () => $('offlineNotice').classList.remove('show'));
+
+        $('sportFilter').addEventListener('change', () => evaluateAllSources());
+        $('chkStrictGeneric').addEventListener('change', () => evaluateAllSources());
+        $('chkDedupeShots').addEventListener('change', () => evaluateAllSources());
+        $('chkShowBoxes').addEventListener('change', drawCanvas);
+
+        $('guideSearch').addEventListener('input', renderGuide);
+        $('guideChips').querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => setGuideFilter(c.getAttribute('data-guide-filter'))));
+        $('btnToggleGroups').addEventListener('click', () => {
+          state.groupsCollapsed = !state.groupsCollapsed;
+          state.collapsedGroups.clear();
+          if (state.groupsCollapsed) { state.collapsedGroups.add('__countries__'); new Set(state.soccerBlacklist.map((r) => r.country)).forEach((c) => state.collapsedGroups.add(`soccer:${c}`)); $('btnToggleGroups').textContent = 'Expand'; }
+          else $('btnToggleGroups').textContent = 'Collapse';
+          renderGuide();
+        });
+
+        $('availSearch').addEventListener('input', () => { renderAvailable(); renderTelemetry(); });
+        $('availChips').querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => { state.availFilter = c.getAttribute('data-avail-filter'); syncChipUI(); renderAvailable(); renderTelemetry(); }));
+        $('btnCopyAvailable').addEventListener('click', () => { const items = getVisibleAvailableItems(); copyRichTable(items, `Copied ${items.length} row(s) for Excel`); });
+
+        $('blockedSearch').addEventListener('input', renderBlocked);
+        $('blockedChips').querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => { state.blockedFilter = c.getAttribute('data-blocked-filter'); syncChipUI(); renderBlocked(); }));
+        $('btnCopyBlocked').addEventListener('click', () => {
+          const rows = state.events.filter((e) => e.status === 'blocked').map((e) => `[DO NOT OFFER] ${e.parsed.ko || 'TBA'} | ${e.parsed.eventName} | ${e.parsed.country} | ${e.parsed.tournament}`);
+          copyLines(['LIST OF BLACKLISTED', ...rows], 'Copied Blacklisted list');
+        });
+        $('btnCopyFull').addEventListener('click', () => {
+          const avail = state.events.filter((e) => e.status !== 'blocked');
+          copyLines(['ZONE\tKO\tEvent Name\tCategory / Country\tTournament\tAvailable\tNotes', ...avail.map((e) => { const c = getRowCells(e); return [c.zone, c.ko, c.eventName, c.country, c.tournament, c.available, c.notes].join('\t'); })], 'Full report copied');
+        });
+
+        $('btnZoomToggle').addEventListener('click', () => { state.actualSize = !state.actualSize; $('canvasShell').classList.toggle('actual', state.actualSize); $('btnZoomToggle').textContent = state.actualSize ? 'Fit Width' : 'Actual Size'; });
+        $('btnRescanShot').addEventListener('click', () => { const s = state.screenshots.find((x) => x.id === state.inspectorTarget); if (!s) return; clearShotMetadata(s.id); s.needsOcr = true; s.status = 'pending'; closeInspector(); handleGenerate(); });
+        $('btnRescanAll').addEventListener('click', () => { state.screenshots.forEach((s) => { clearShotMetadata(s.id); s.needsOcr = true; s.status = 'pending'; }); closeInspector(); handleGenerate(); });
+        $('btnRemoveShot').addEventListener('click', () => { if (state.inspectorTarget !== 'manual') removeScreenshot(state.inspectorTarget); });
+        $('btnInspectorClearText').addEventListener('click', () => { $('rawText').value = ''; commitInspectorDraft(); });
+        $('btnInspectorGenerate').addEventListener('click', () => { commitInspectorDraft(); closeInspector(); evaluateAllSources(true); showToast('Changes applied'); });
+
+        $('formAddCountry').addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.countryRules.push({ id: `c-${Date.now()}`, sport: $('newCountrySport').value.trim(), country: $('newCountryName').value.trim(), action: $('newCountryRule').value.trim(), severity: $('newCountrySeverity').value, soccerOnly: /offer only soccer/i.test($('newCountryRule').value) });
+          saveRules(); renderManageTables(); renderGuide(); e.target.reset(); $('newCountrySport').value = 'All sports'; showToast('Added country rule');
+        });
+        $('formAddSoccer').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const t = $('newSoccerTournament').value.trim();
+          state.soccerBlacklist.push({ id: `s-${Date.now()}`, country: $('newSoccerCountry').value.trim(), tournament: t, generic: $('newSoccerGeneric').checked, allTournaments: normalizeText(t) === 'all tournaments' });
+          saveRules(); renderManageTables(); renderGuide(); e.target.reset(); showToast('Added soccer entry');
+        });
+        $('btnExportJson').addEventListener('click', () => {
+          const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 2, countryRules: state.countryRules, soccerBlacklist: state.soccerBlacklist }, null, 2)], { type: 'application/json' }));
+          const a = document.createElement('a'); a.href = url; a.download = 'booking-calendar-rules.json'; a.click(); URL.revokeObjectURL(url);
+        });
+        $('btnImportJson').addEventListener('click', () => $('importJsonInput').click());
+        $('importJsonInput').addEventListener('change', async (e) => {
+          const f = e.target.files?.[0]; if (!f) return;
+          try { const p = JSON.parse(await f.text()); state.countryRules = p.countryRules; state.soccerBlacklist = p.soccerBlacklist; saveRules(); renderManageTables(); renderGuide(); showToast('Imported JSON'); }
+          catch { showToast('Invalid JSON'); } finally { e.target.value = ''; }
+        });
+        $('btnResetDefaults').addEventListener('click', () => {
+          if (!confirm('Reset to defaults?')) return;
+          state.countryRules = structuredClone(DEFAULT_COUNTRY_RULES); state.soccerBlacklist = structuredClone(DEFAULT_SOCCER_BLACKLIST); saveRules(); renderManageTables(); renderGuide();
+        });
+        window.addEventListener('load', () => { if (typeof Tesseract === 'undefined') $('offlineNotice').classList.add('show'); });
+      }
+
+      loadRules();
+      updateRuleCounters();
+      initEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
