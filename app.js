@@ -39,7 +39,7 @@ function toggleMobileSidebar(forceState) {
   if (isAuth) {
     document.documentElement.classList.add('sbhub-authenticated');
   }
-  const savedTheme = localStorage.getItem('sbhub_theme') || 'blue-orange-wave';
+  const savedTheme = localStorage.getItem('sbhub_theme') || 'christmas-north-pole';
   if (savedTheme.startsWith('christmas-')) {
     isChristmasThemeActive = true;
   }
@@ -1280,7 +1280,7 @@ function setGradient(theme) {
         backgroundStyle = 'linear-gradient(rgba(245, 245, 244, 0.95), rgba(245, 245, 244, 0.95)), #f5f5f4';
         break;
       default:
-        backgroundStyle = `url("${ABSTRACT_WALLPAPERS['blue-orange-wave']}")`;
+        backgroundStyle = `url("${ABSTRACT_WALLPAPERS['christmas-north-pole']}")`;
     }
   }
 
@@ -1301,7 +1301,7 @@ function initDashboardApp() {
   if (savedTheme) {
     setGradient(savedTheme);
   } else {
-    setGradient('blue-orange-wave');
+    setGradient('christmas-north-pole');
   }
 
   const savedGlassOpacity = localStorage.getItem('sbhub_glass_opacity') || '0.45';
