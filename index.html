@@ -852,6 +852,760 @@
     document.addEventListener('DOMContentLoaded', renderUrgentHandovers);
   </script>
 
+  <!-- ============================================================
+       KD 3D DRAGGABLE ROBOT ASSISTANT (SELF-CONTAINED)
+       ============================================================ -->
+  <style>
+    html:not(.sbhub-authenticated) #kdAssistantRoot {
+      display: none !important;
+    }
+
+    #kdAssistantRoot {
+      position: fixed;
+      left: calc(100vw - 92px);
+      top: calc(100vh - 96px);
+      width: 68px;
+      height: 72px;
+      z-index: 99990;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .kd-fab {
+      width: 68px;
+      height: 72px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: grab;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      outline: none;
+      perspective: 420px;
+    }
+
+    .kd-fab:active,
+    #kdAssistantRoot.is-dragging .kd-fab {
+      cursor: grabbing;
+    }
+
+    .kd-bot-3d {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      animation: kdHoverFloat 3.1s ease-in-out infinite;
+      transition: transform 0.18s ease-out;
+    }
+
+    #kdAssistantRoot.is-dragging .kd-bot-3d {
+      animation: none;
+      transform: scale(1.08) rotate(-4deg);
+    }
+
+    @keyframes kdHoverFloat {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+
+    .kd-shadow {
+      position: absolute;
+      bottom: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 38px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.55) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+      filter: blur(2px);
+      animation: kdShadowPulse 3.1s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes kdShadowPulse {
+      0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.9; }
+      50% { transform: translateX(-50%) scale(0.76); opacity: 0.48; }
+    }
+
+    .kd-fab-antenna {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3.5px;
+      height: 11px;
+      background: linear-gradient(180deg, #7dd3fc, #0284c7);
+      border-radius: 3px;
+      transform-origin: bottom center;
+      animation: kdAntennaWiggle 3.1s ease-in-out infinite;
+    }
+
+    .kd-fab-antenna::after {
+      content: '';
+      position: absolute;
+      top: -7px;
+      left: -3.5px;
+      width: 10px;
+      height: 10px;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #38bdf8 45%, #0284c7 100%);
+      border-radius: 50%;
+      box-shadow: 0 0 12px #00f2fe, 0 0 22px rgba(56, 189, 248, 0.8);
+      animation: kdPulseDot 1.6s ease-in-out infinite;
+    }
+
+    @keyframes kdAntennaWiggle {
+      0%, 100% { transform: translateX(-50%) rotate(-3deg); }
+      50% { transform: translateX(-50%) rotate(4deg); }
+    }
+
+    @keyframes kdPulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.28); opacity: 0.82; }
+    }
+
+    .kd-ear {
+      position: absolute;
+      top: 21px;
+      width: 9px;
+      height: 20px;
+      border-radius: 5px;
+      background: linear-gradient(180deg, #475569 0%, #0f172a 100%);
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+      z-index: 1;
+    }
+    .kd-ear.left { left: -4px; }
+    .kd-ear.right { right: -4px; }
+
+    .kd-head-shell {
+      position: relative;
+      width: 58px;
+      height: 52px;
+      border-radius: 26px 26px 22px 22px;
+      background:
+        radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 26%, transparent 52%),
+        radial-gradient(circle at 50% 85%, rgba(14, 165, 233, 0.35) 0%, transparent 55%),
+        linear-gradient(155deg, #334155 0%, #1e293b 42%, #091020 100%);
+      border: 2px solid rgba(56, 189, 248, 0.88);
+      box-shadow:
+        0 12px 24px rgba(0, 0, 0, 0.65),
+        0 0 18px rgba(56, 189, 248, 0.42),
+        inset 0 4px 7px rgba(255, 255, 255, 0.25),
+        inset 0 -6px 10px rgba(0, 0, 0, 0.58);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .kd-fab:hover .kd-head-shell {
+      border-color: #7dd3fc;
+      box-shadow:
+        0 14px 28px rgba(0, 0, 0, 0.72),
+        0 0 26px rgba(56, 189, 248, 0.78),
+        inset 0 4px 8px rgba(255, 255, 255, 0.35),
+        inset 0 -6px 10px rgba(0, 0, 0, 0.58);
+    }
+
+    .kd-head-shell::before {
+      content: '';
+      position: absolute;
+      top: 5px;
+      left: 12px;
+      width: 24px;
+      height: 7px;
+      border-radius: 50%;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08));
+      transform: rotate(-14deg);
+      pointer-events: none;
+    }
+
+    .kd-fab-visor {
+      width: 44px;
+      height: 23px;
+      margin-top: 2px;
+      background: linear-gradient(180deg, #020617 0%, #0b1930 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 10px rgba(14, 165, 233, 0.25);
+    }
+
+    .kd-fab-visor::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(125, 211, 252, 0.28) 50%, transparent 70%);
+      transform: translateX(-100%);
+      animation: kdVisorSheen 4.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes kdVisorSheen {
+      0%, 70% { transform: translateX(-120%); }
+      100% { transform: translateX(120%); }
+    }
+
+    .kd-fab-eye {
+      width: 8px;
+      height: 9px;
+      background: radial-gradient(circle at 35% 30%, #e0f2fe 0%, #00f2fe 60%, #0284c7 100%);
+      border-radius: 50%;
+      box-shadow: 0 0 10px #00f2fe;
+      transition: transform 0.08s linear;
+      animation: kdBlink 4.6s infinite;
+    }
+
+    @keyframes kdBlink {
+      0%, 45%, 49%, 100% { height: 9px; }
+      47% { height: 1.5px; }
+    }
+
+    .kd-hand {
+      position: absolute;
+      right: -11px;
+      bottom: 9px;
+      width: 11px;
+      height: 15px;
+      border-radius: 6px;
+      background: linear-gradient(145deg, #334155, #0f172a);
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+      transform-origin: bottom left;
+      z-index: 3;
+      transition: transform 0.2s ease;
+    }
+
+    .kd-fab:hover .kd-hand {
+      animation: kdWave 0.7s ease-in-out infinite alternate;
+    }
+
+    @keyframes kdWave {
+      from { transform: rotate(8deg); }
+      to { transform: rotate(42deg) translateY(-3px); }
+    }
+
+    .kd-fab-badge {
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
+      z-index: 5;
+    }
+
+    .kd-panel {
+      position: absolute;
+      right: 0;
+      bottom: 82px;
+      width: 340px;
+      max-width: calc(100vw - 28px);
+      max-height: min(540px, calc(100vh - 110px));
+      background: rgba(11, 17, 32, 0.96);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      border-radius: 20px;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.75), 0 0 24px rgba(56, 189, 248, 0.2);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      color: #ffffff;
+      user-select: text;
+      touch-action: auto;
+    }
+
+    .kd-panel.open {
+      display: flex;
+      animation: kdSlideIn 0.2s ease-out;
+    }
+
+    .kd-panel.pos-left  { left: 0; right: auto; }
+    .kd-panel.pos-right { right: 0; left: auto; }
+    .kd-panel.pos-below { top: 82px; bottom: auto; }
+    .kd-panel.pos-above { bottom: 82px; top: auto; }
+
+    @keyframes kdSlideIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .kd-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(15, 23, 42, 0.9));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .kd-header-left { display: flex; align-items: center; gap: 10px; }
+
+    .kd-mini-avatar {
+      width: 30px; height: 30px; border-radius: 10px;
+      background: #0f172a; border: 1.5px solid #38bdf8;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px; font-weight: 800; color: #00f2fe;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+
+    .kd-header-title { font-size: 13px; font-weight: 800; color: #ffffff; line-height: 1.15; }
+    .kd-header-sub { font-size: 10px; color: #7dd3fc; font-weight: 600; }
+
+    .kd-close-btn {
+      background: transparent; border: none; color: rgba(255, 255, 255, 0.7);
+      font-size: 22px; cursor: pointer; line-height: 1; padding: 2px;
+    }
+    .kd-close-btn:hover { color: #f87171; }
+
+    .kd-body {
+      padding: 12px; overflow-y: auto; display: flex;
+      flex-direction: column; gap: 10px; flex: 1;
+    }
+
+    .kd-msg {
+      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px 12px 12px 4px; padding: 9px 12px;
+      font-size: 11.5px; line-height: 1.45; color: #f1f5f9;
+    }
+    .kd-msg strong { color: #38bdf8; }
+
+    .kd-calendar-cta {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 10px 12px; border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+      border: 1px solid rgba(125, 211, 252, 0.65);
+      color: #ffffff !important; text-decoration: none !important;
+      font-size: 12px; font-weight: 800;
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.3);
+      transition: filter 0.15s, transform 0.15s;
+    }
+    .kd-calendar-cta:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+    .kd-section-label {
+      font-size: 9.5px; font-weight: 800; letter-spacing: 0.7px;
+      text-transform: uppercase; color: #94a3b8; margin-top: 2px;
+    }
+
+    .kd-folder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+    .kd-folder-btn {
+      display: flex; align-items: center; gap: 6px; padding: 7px 9px;
+      border-radius: 10px; background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.15); color: #f8fafc;
+      font-size: 10px; font-weight: 700; cursor: pointer; text-align: left;
+      transition: all 0.15s ease;
+    }
+    .kd-folder-btn:hover { background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.55); }
+    .kd-folder-btn i { font-size: 14px; color: #38bdf8; flex-shrink: 0; }
+    .kd-folder-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .kd-links-list { display: flex; flex-direction: column; gap: 5px; }
+
+    .kd-link-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 9px;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc !important; text-decoration: none !important;
+      font-size: 11px; font-weight: 600; transition: all 0.15s ease;
+    }
+    .kd-link-item:hover { border-color: #38bdf8; background: rgba(56, 189, 248, 0.15); }
+
+    .kd-back-btn {
+      background: transparent; border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #cbd5e1; font-size: 10.5px; font-weight: 700;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer;
+      align-self: flex-start; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .kd-back-btn:hover { border-color: #38bdf8; color: #ffffff; }
+
+    .kd-input-row {
+      display: flex; gap: 6px; padding: 10px 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .kd-input {
+      flex: 1; background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px; padding: 7px 12px;
+      color: #ffffff; font-size: 11.5px; outline: none;
+    }
+    .kd-input:focus { border-color: #38bdf8; }
+
+    .kd-send-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: linear-gradient(135deg, #0ea5e9, #3b82f6); color: #ffffff;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+
+    .kd-nav-highlight {
+      box-shadow: 0 0 0 2px #38bdf8, 0 0 18px rgba(56, 189, 248, 0.75) !important;
+      transition: box-shadow 0.25s ease;
+    }
+
+    body.light-theme .kd-panel {
+      background: #ffffff; border-color: #0284c7; color: #0f172a;
+      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.2);
+    }
+    body.light-theme .kd-panel-header { background: #f0f9ff; border-bottom-color: #cbd5e1; }
+    body.light-theme .kd-header-title { color: #0f172a; }
+    body.light-theme .kd-header-sub { color: #0284c7; }
+    body.light-theme .kd-close-btn { color: #475569; }
+    body.light-theme .kd-msg { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
+    body.light-theme .kd-folder-btn,
+    body.light-theme .kd-link-item { background: #f8fafc; border-color: #cbd5e1; color: #0f172a !important; }
+    body.light-theme .kd-folder-btn:hover,
+    body.light-theme .kd-link-item:hover { background: #e0f2fe; border-color: #0284c7; }
+    body.light-theme .kd-back-btn { border-color: #cbd5e1; color: #334155; }
+    body.light-theme .kd-input-row { background: #f8fafc; border-top-color: #cbd5e1; }
+    body.light-theme .kd-input { background: #ffffff; border-color: #cbd5e1; color: #0f172a; }
+  </style>
+
+  <div id="kdAssistantRoot" aria-label="KD Hub Assistant">
+    <div class="kd-panel" id="kdPanel" role="dialog" aria-label="KD Assistant">
+      <div class="kd-panel-header">
+        <div class="kd-header-left">
+          <div class="kd-mini-avatar">KD</div>
+          <div>
+            <div class="kd-header-title">KD — Hub Assistant</div>
+            <div class="kd-header-sub">Drag me anywhere · Click to navigate</div>
+          </div>
+        </div>
+        <button type="button" class="kd-close-btn" id="kdCloseBtn" aria-label="Close KD Assistant">&times;</button>
+      </div>
+
+      <div class="kd-body" id="kdBody"></div>
+
+      <form class="kd-input-row" id="kdForm">
+        <input type="text" class="kd-input" id="kdSearchInput" placeholder="Ask KD for a folder or link..." autocomplete="off">
+        <button type="submit" class="kd-send-btn" aria-label="Search"><i class="bx bx-send"></i></button>
+      </form>
+    </div>
+
+    <button type="button" class="kd-fab" id="kdFabBtn" title="Click to open · Drag to move KD" aria-label="Open KD Robot Assistant">
+      <span class="kd-shadow" aria-hidden="true"></span>
+      <span class="kd-bot-3d" id="kdBot3d" aria-hidden="true">
+        <span class="kd-fab-antenna"></span>
+        <span class="kd-ear left"></span>
+        <span class="kd-ear right"></span>
+        <span class="kd-head-shell">
+          <span class="kd-fab-visor">
+            <span class="kd-fab-eye" id="kdEyeL"></span>
+            <span class="kd-fab-eye" id="kdEyeR"></span>
+          </span>
+        </span>
+        <span class="kd-hand"></span>
+        <span class="kd-fab-badge">KD</span>
+      </span>
+    </button>
+  </div>
+
+  <script>
+    (function () {
+      // Set to your exact GitHub repository URL if you prefer opening the repo page:
+      // e.g. "https://github.com/YOUR_USERNAME/booking-calendar"
+      var KD_BOOKING_CALENDAR_URL = '../booking-calendar/';
+      var KD_POS_KEY = 'sbhub_kd_pos_v1';
+
+      var KD_FOLDERS = [
+        { id: 'sub-internal',        label: 'INTERNAL',         icon: 'bx-home-alt' },
+        { id: 'sub-dailytask',       label: 'DAILY TASKS',      icon: 'bx-task' },
+        { id: 'sub-dailymonitoring', label: 'DAILY MONITORING', icon: 'bx-line-chart' },
+        { id: 'sub-backoffice',      label: 'BACK OFFICE',      icon: 'bx-briefcase-alt-2' },
+        { id: 'sub-multimonitor',    label: 'MULTI-MONITOR',    icon: 'bx-desktop' },
+        { id: 'sub-betradar',        label: 'BETRADAR',         icon: 'bx-radar' },
+        { id: 'sub-ownbrands',       label: 'OWN BRANDS',       icon: 'bx-layer' },
+        { id: 'sub-priceref',        label: 'PRICE REFERENCES', icon: 'bx-data' },
+        { id: 'sub-procedures',      label: 'PROCEDURES',       icon: 'bx-file' }
+      ];
+
+      var root = document.getElementById('kdAssistantRoot');
+      var panel = document.getElementById('kdPanel');
+      var body = document.getElementById('kdBody');
+      var fab = document.getElementById('kdFabBtn');
+      var bot3d = document.getElementById('kdBot3d');
+      var eyeL = document.getElementById('kdEyeL');
+      var eyeR = document.getElementById('kdEyeR');
+      var closeBtn = document.getElementById('kdCloseBtn');
+      var form = document.getElementById('kdForm');
+      var input = document.getElementById('kdSearchInput');
+
+      if (!root || !panel || !body || !fab) return;
+
+      function esc(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function clampPos(x, y) {
+        var pad = 12;
+        var maxX = Math.max(pad, window.innerWidth - root.offsetWidth - pad);
+        var maxY = Math.max(pad, window.innerHeight - root.offsetHeight - pad);
+        return {
+          x: Math.min(Math.max(pad, x), maxX),
+          y: Math.min(Math.max(pad, y), maxY)
+        };
+      }
+
+      function updatePanelAnchor() {
+        var rect = root.getBoundingClientRect();
+        var openRight = rect.left < window.innerWidth / 2;
+        var openBelow = rect.top < Math.min(360, window.innerHeight * 0.45);
+        panel.classList.toggle('pos-left', openRight);
+        panel.classList.toggle('pos-right', !openRight);
+        panel.classList.toggle('pos-below', openBelow);
+        panel.classList.toggle('pos-above', !openBelow);
+      }
+
+      function applyPos(x, y, save) {
+        var c = clampPos(x, y);
+        root.style.left = c.x + 'px';
+        root.style.top = c.y + 'px';
+        updatePanelAnchor();
+        if (save) {
+          try { localStorage.setItem(KD_POS_KEY, JSON.stringify(c)); } catch (e) {}
+        }
+      }
+
+      (function initPosition() {
+        try {
+          var saved = JSON.parse(localStorage.getItem(KD_POS_KEY) || 'null');
+          if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') {
+            applyPos(saved.x, saved.y, false);
+            return;
+          }
+        } catch (e) {}
+        applyPos(window.innerWidth - 92, window.innerHeight - 96, false);
+      })();
+
+      window.addEventListener('resize', function () {
+        var rect = root.getBoundingClientRect();
+        applyPos(rect.left, rect.top, false);
+      });
+
+      var dragging = false;
+      var moved = false;
+      var startX = 0, startY = 0, origX = 0, origY = 0;
+
+      fab.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        dragging = true;
+        moved = false;
+        var rect = root.getBoundingClientRect();
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = rect.left;
+        origY = rect.top;
+        if (fab.setPointerCapture) {
+          try { fab.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      });
+
+      window.addEventListener('pointermove', function (e) {
+        if (!dragging && bot3d && eyeL && eyeR) {
+          var r = fab.getBoundingClientRect();
+          var cx = r.left + r.width / 2;
+          var cy = r.top + r.height / 2;
+          var dx = e.clientX - cx;
+          var dy = e.clientY - cy;
+          var dist = Math.hypot(dx, dy);
+          if (dist < 420) {
+            var ang = Math.atan2(dy, dx);
+            var eyeMove = Math.min(3.5, dist / 60);
+            var ex = Math.cos(ang) * eyeMove;
+            var ey = Math.sin(ang) * eyeMove;
+            eyeL.style.transform = 'translate(' + ex + 'px,' + ey + 'px)';
+            eyeR.style.transform = 'translate(' + ex + 'px,' + ey + 'px)';
+          } else {
+            eyeL.style.transform = '';
+            eyeR.style.transform = '';
+          }
+        }
+
+        if (!dragging) return;
+        var deltaX = e.clientX - startX;
+        var deltaY = e.clientY - startY;
+        if (Math.hypot(deltaX, deltaY) > 5) {
+          moved = true;
+          root.classList.add('is-dragging');
+        }
+        if (moved) {
+          applyPos(origX + deltaX, origY + deltaY, false);
+        }
+      });
+
+      window.addEventListener('pointerup', function () {
+        if (!dragging) return;
+        dragging = false;
+        root.classList.remove('is-dragging');
+        if (moved) {
+          var rect = root.getBoundingClientRect();
+          applyPos(rect.left, rect.top, true);
+        }
+      });
+
+      fab.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (moved) { moved = false; return; }
+        updatePanelAnchor();
+        var opening = !panel.classList.contains('open');
+        panel.classList.toggle('open', opening);
+        if (opening) {
+          renderHome();
+          setTimeout(function () { input.focus(); }, 60);
+        }
+      });
+
+      function openFolderInSidebar(subMenuId) {
+        var menu = document.getElementById(subMenuId);
+        if (!menu) return;
+        var group = menu.closest('.nav-group');
+        var mainBtn = group ? group.querySelector('.nav-main-btn') : null;
+        var icon = mainBtn ? mainBtn.querySelector('.toggle-icon') : null;
+
+        if (window.innerWidth <= 768 && typeof toggleMobileSidebar === 'function') {
+          toggleMobileSidebar(true);
+        }
+
+        menu.classList.remove('collapsed');
+        if (icon) icon.style.transform = 'rotate(0deg)';
+        if (mainBtn) {
+          mainBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          mainBtn.classList.add('kd-nav-highlight');
+          setTimeout(function () { mainBtn.classList.remove('kd-nav-highlight'); }, 1800);
+        }
+      }
+
+      function renderHome() {
+        var foldersHtml = KD_FOLDERS.map(function (f) {
+          return '<button type="button" class="kd-folder-btn" data-kd-folder="' + f.id + '">' +
+                   '<i class="bx ' + f.icon + '"></i><span>' + esc(f.label) + '</span>' +
+                 '</button>';
+        }).join('');
+
+        body.innerHTML =
+          '<div class="kd-msg">Hi! I\'m <strong>KD</strong>. What do you need in the <strong>HUB</strong> today? Pick an option below or type what you\'re looking for.</div>' +
+          '<a class="kd-calendar-cta" href="' + esc(KD_BOOKING_CALENDAR_URL) + '" target="_blank" rel="noreferrer">' +
+            '<span style="display:flex;align-items:center;gap:7px;"><i class="bx bx-calendar-check" style="font-size:17px;"></i> Check Booking Calendar</span>' +
+            '<i class="bx bx-link-external"></i>' +
+          '</a>' +
+          '<div class="kd-section-label">Navigate Folders / Tabs</div>' +
+          '<div class="kd-folder-grid">' + foldersHtml + '</div>';
+
+        body.querySelectorAll('[data-kd-folder]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var fid = btn.getAttribute('data-kd-folder');
+            openFolderInSidebar(fid);
+            renderFolderLinks(fid);
+          });
+        });
+      }
+
+      function renderFolderLinks(subMenuId) {
+        var folder = KD_FOLDERS.find(function (f) { return f.id === subMenuId; });
+        var menu = document.getElementById(subMenuId);
+        var links = menu ? Array.prototype.slice.call(menu.querySelectorAll('a.nav-sub-btn')) : [];
+
+        var itemsHtml = links.map(function (a) {
+          var label = a.textContent.trim();
+          var href = a.getAttribute('href') || '#';
+          var target = href.startsWith('#') ? '' : ' target="_blank" rel="noreferrer"';
+          return '<a class="kd-link-item" href="' + esc(href) + '"' + target + '>' +
+                   '<span>' + esc(label) + '</span><i class="bx bx-right-arrow-alt"></i>' +
+                 '</a>';
+        }).join('');
+
+        body.innerHTML =
+          '<button type="button" class="kd-back-btn" id="kdBackHome"><i class="bx bx-chevron-left"></i> Back to Menu</button>' +
+          '<div class="kd-msg">I opened <strong>' + esc(folder ? folder.label : 'Folder') + '</strong> in the sidebar. You can also jump directly here:</div>' +
+          '<div class="kd-links-list">' + (itemsHtml || '<div class="kd-msg">No links found in this folder.</div>') + '</div>';
+
+        document.getElementById('kdBackHome').addEventListener('click', renderHome);
+      }
+
+      function renderSearch(query) {
+        var q = query.trim().toLowerCase();
+        if (!q) { renderHome(); return; }
+
+        var wantsCalendar = q.indexOf('booking') !== -1 || q.indexOf('calendar') !== -1 || q.indexOf('blacklist') !== -1;
+        var matches = [];
+
+        KD_FOLDERS.forEach(function (f) {
+          var menu = document.getElementById(f.id);
+          if (!menu) return;
+          var links = Array.prototype.slice.call(menu.querySelectorAll('a.nav-sub-btn'));
+          links.forEach(function (a) {
+            var label = a.textContent.trim();
+            if (label.toLowerCase().indexOf(q) !== -1 || f.label.toLowerCase().indexOf(q) !== -1) {
+              matches.push({ folder: f.label, label: label, href: a.getAttribute('href') || '#' });
+            }
+          });
+        });
+
+        var html = '<button type="button" class="kd-back-btn" id="kdBackHome"><i class="bx bx-chevron-left"></i> Back to Menu</button>';
+
+        if (wantsCalendar) {
+          html +=
+            '<div class="kd-msg">Here is the <strong>Booking Calendar</strong> tool:</div>' +
+            '<a class="kd-calendar-cta" href="' + esc(KD_BOOKING_CALENDAR_URL) + '" target="_blank" rel="noreferrer">' +
+              '<span style="display:flex;align-items:center;gap:7px;"><i class="bx bx-calendar-check" style="font-size:17px;"></i> Check Booking Calendar</span>' +
+              '<i class="bx bx-link-external"></i>' +
+            '</a>';
+        }
+
+        if (matches.length) {
+          html += '<div class="kd-msg">Found <strong>' + matches.length + '</strong> matching tab(s) for "<strong>' + esc(query) + '</strong>":</div>';
+          html += '<div class="kd-links-list">' + matches.map(function (m) {
+            var target = m.href.startsWith('#') ? '' : ' target="_blank" rel="noreferrer"';
+            return '<a class="kd-link-item" href="' + esc(m.href) + '"' + target + '>' +
+                     '<span>' + esc(m.label) + ' <small style="opacity:0.6;">(' + esc(m.folder) + ')</small></span>' +
+                     '<i class="bx bx-right-arrow-alt"></i>' +
+                   '</a>';
+          }).join('') + '</div>';
+        } else if (!wantsCalendar) {
+          html += '<div class="kd-msg">No tabs matched "<strong>' + esc(query) + '</strong>". Try another keyword or pick a folder from the menu.</div>';
+        }
+
+        body.innerHTML = html;
+        document.getElementById('kdBackHome').addEventListener('click', renderHome);
+      }
+
+      closeBtn.addEventListener('click', function () { panel.classList.remove('open'); });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        renderSearch(input.value);
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!e.target.closest('#kdAssistantRoot')) {
+          panel.classList.remove('open');
+        }
+      });
+    })();
+  </script>
+
 </body>
 </html>
-
