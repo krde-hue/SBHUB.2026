@@ -38,6 +38,39 @@
   <!-- Stylesheet -->
   <link rel="stylesheet" href="./styles.css?v=11.0.0">
 
+  <!-- Sidebar Menu Hidden: Keep Quick Launch in Original Bottom Position -->
+  <style>
+    /* Hide the sidebar search & folder menus while keeping them in DOM for full compatibility */
+    #mainSidebar .search-box,
+    #mainSidebar .nav-group {
+      display: none !important;
+    }
+
+    @media (min-width: 769px) {
+      #mainSidebar {
+        width: 225px !important;
+        min-width: 225px !important;
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      .main-workspace {
+        flex: 1 1 auto !important;
+        min-width: 0 !important;
+      }
+    }
+
+    #mainSidebar .sidebar-menu-scroll {
+      flex: 1 1 auto !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+
+    /* Restore Quick Launch to its original bottom position above Admin/Lock */
+    #mainSidebar .sidebar-quick-dock {
+      margin-top: auto !important;
+    }
+  </style>
+
   <!-- External Libraries -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
@@ -132,12 +165,13 @@
           </button>
         </div>
 
-        <div class="search-box">
+        <!-- Hidden search & menu nodes preserved for backwards compatibility -->
+        <div class="search-box" aria-hidden="true">
           <i class="bx bx-search" style="font-size: 14px;"></i>
           <input type="text" id="sidebarSearchInput" placeholder="Search categories &amp; links..." oninput="handleSidebarSearch(this.value)">
         </div>
 
-        <div class="nav-group">
+        <div class="nav-group" aria-hidden="true">
           <div class="nav-main-btn" onclick="toggleMenu('sub-internal', this)">
             <div class="nav-main-left">
               <div class="icon-badge icon-internal"><i class="bx bx-home-alt"></i></div>
@@ -153,7 +187,7 @@
           </div>
         </div>
 
-        <div class="nav-group">
+        <div class="nav-group" aria-hidden="true">
           <div class="nav-main-btn" onclick="toggleMenu('sub-dailytask', this)">
             <div class="nav-main-left">
               <div class="icon-badge icon-tasks"><i class="bx bx-task"></i></div>
@@ -172,7 +206,7 @@
           </div>
         </div>
 
-        <div class="nav-group">
+        <div class="nav-group" aria-hidden="true">
           <div class="nav-main-btn" onclick="toggleMenu('sub-dailymonitoring', this)">
             <div class="nav-main-left">
               <div class="icon-badge icon-monitor"><i class="bx bx-line-chart"></i></div>
@@ -190,7 +224,7 @@
           </div>
         </div>
 
-        <div class="nav-group">
+        <div class="nav-group" aria-hidden="true">
           <div class="nav-main-btn" onclick="toggleMenu('sub-backoffice', this)">
             <div class="nav-main-left">
               <div class="icon-badge icon-back"><i class="bx bx-briefcase-alt-2"></i></div>
@@ -205,7 +239,7 @@
           </div>
         </div>
 
-        <div class="nav-group">
+        <div class="nav-group" aria-hidden="true">
           <div class="nav-main-btn" onclick="toggleMenu('sub-multimonitor', this)">
             <div class="nav-main-left">
               <div class="icon-badge icon-multi"><i class="bx bx-desktop"></i></div>
@@ -221,7 +255,7 @@
           </div>
         </div>
 
-        <div class="nav-group">
+        <div class="nav-group" aria-hidden="true">
           <div class="nav-main-btn" onclick="toggleMenu('sub-betradar', this)">
             <div class="nav-main-left">
               <div class="icon-badge icon-radar"><i class="bx bx-radar"></i></div>
@@ -235,7 +269,7 @@
           </div>
         </div>
 
-        <div class="nav-group">
+        <div class="nav-group" aria-hidden="true">
           <div class="nav-main-btn" onclick="toggleMenu('sub-ownbrands', this)">
             <div class="nav-main-left">
               <div class="icon-badge icon-brands"><i class="bx bx-layer"></i></div>
@@ -256,7 +290,7 @@
           </div>
         </div>
 
-        <div class="nav-group">
+        <div class="nav-group" aria-hidden="true">
           <div class="nav-main-btn" onclick="toggleMenu('sub-priceref', this)">
             <div class="nav-main-left">
               <div class="icon-badge icon-price"><i class="bx bx-data"></i></div>
@@ -280,7 +314,7 @@
           </div>
         </div>
 
-        <div class="nav-group">
+        <div class="nav-group" aria-hidden="true">
           <div class="nav-main-btn" onclick="toggleMenu('sub-procedures', this)">
             <div class="nav-main-left">
               <div class="icon-badge icon-proc"><i class="bx bx-file"></i></div>
@@ -853,7 +887,7 @@
   </script>
 
   <!-- ============================================================
-       KD 3D DRAGGABLE ROBOT ASSISTANT (SELF-CONTAINED)
+       KD 3D INTERACTIVE ROBOT ASSISTANT (FULLY SELF-CONTAINED)
        ============================================================ -->
   <style>
     html:not(.sbhub-authenticated) #kdAssistantRoot {
@@ -862,19 +896,135 @@
 
     #kdAssistantRoot {
       position: fixed;
-      left: calc(100vw - 92px);
-      top: calc(100vh - 96px);
-      width: 68px;
-      height: 72px;
+      left: 72px;
+      top: 38vh;
+      width: 82px;
+      height: 102px;
       z-index: 99990;
       font-family: 'Plus Jakarta Sans', sans-serif;
       user-select: none;
       touch-action: none;
+      overflow: visible;
     }
 
+    /* Hi-tech hover greeting bubble */
+    .kd-greeting-bubble {
+      position: absolute;
+      bottom: 112px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px) scale(0.95);
+      width: 208px;
+      max-width: calc(100vw - 24px);
+      padding: 10px 12px 11px;
+      border-radius: 14px;
+      background: linear-gradient(155deg, rgba(11, 22, 44, 0.97) 0%, rgba(15, 23, 42, 0.95) 100%);
+      border: 1.5px solid rgba(34, 211, 238, 0.8);
+      box-shadow:
+        0 16px 36px rgba(0, 0, 0, 0.62),
+        0 0 20px rgba(34, 211, 238, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: #f1f5f9;
+      font-size: 11px;
+      line-height: 1.45;
+      font-weight: 500;
+      text-align: left;
+      white-space: normal;
+      word-wrap: break-word;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 99991;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #kdAssistantRoot:hover:not(.is-open):not(.is-dragging) .kd-greeting-bubble {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .kd-greeting-bubble.bubble-align-left {
+      left: -6px;
+      transform: translateY(8px) scale(0.95);
+    }
+    #kdAssistantRoot:hover:not(.is-open):not(.is-dragging) .kd-greeting-bubble.bubble-align-left {
+      transform: translateY(0) scale(1);
+    }
+
+    .kd-greeting-bubble.bubble-align-right {
+      left: auto;
+      right: -6px;
+      transform: translateY(8px) scale(0.95);
+    }
+    #kdAssistantRoot:hover:not(.is-open):not(.is-dragging) .kd-greeting-bubble.bubble-align-right {
+      transform: translateY(0) scale(1);
+    }
+
+    .kd-greeting-bubble.bubble-below {
+      bottom: auto;
+      top: 110px;
+    }
+
+    .kd-greeting-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      background: rgba(13, 23, 43, 0.97);
+      border-right: 1.5px solid rgba(34, 211, 238, 0.8);
+      border-bottom: 1.5px solid rgba(34, 211, 238, 0.8);
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .kd-greeting-bubble.bubble-align-left::after { left: 42px; transform: rotate(45deg); }
+    .kd-greeting-bubble.bubble-align-right::after { left: auto; right: 36px; transform: rotate(45deg); }
+    .kd-greeting-bubble.bubble-below::after {
+      bottom: auto; top: -6px;
+      border-right: none; border-bottom: none;
+      border-left: 1.5px solid rgba(34, 211, 238, 0.8);
+      border-top: 1.5px solid rgba(34, 211, 238, 0.8);
+    }
+
+    .kd-bubble-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.7px;
+      color: #22d3ee;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .kd-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #22d3ee;
+      box-shadow: 0 0 8px #22d3ee;
+      animation: kdPulseDot 1.6s ease-in-out infinite;
+    }
+
+    .kd-bubble-text strong { color: #38bdf8; font-weight: 800; }
+
+    body.light-theme .kd-greeting-bubble {
+      background: rgba(255, 255, 255, 0.98);
+      border-color: #0284c7;
+      color: #0f172a;
+    }
+    body.light-theme .kd-greeting-bubble::after {
+      background: #ffffff;
+      border-color: #0284c7;
+    }
+    body.light-theme .kd-bubble-status { color: #0284c7; }
+
+    /* Floating Robot Button */
     .kd-fab {
-      width: 68px;
-      height: 72px;
+      width: 82px;
+      height: 102px;
       border: none;
       background: transparent;
       padding: 0;
@@ -884,7 +1034,6 @@
       align-items: center;
       justify-content: center;
       outline: none;
-      perspective: 420px;
     }
 
     .kd-fab:active,
@@ -892,240 +1041,309 @@
       cursor: grabbing;
     }
 
-    .kd-bot-3d {
+    .kd-bot-stage {
       position: relative;
-      width: 62px;
-      height: 62px;
+      width: 78px;
+      height: 92px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      transform-style: preserve-3d;
-      animation: kdHoverFloat 3.1s ease-in-out infinite;
-      transition: transform 0.18s ease-out;
+      justify-content: flex-start;
+      animation: kdHoverFloat 3s ease-in-out infinite;
+      transition: transform 0.2s ease;
     }
 
-    #kdAssistantRoot.is-dragging .kd-bot-3d {
+    #kdAssistantRoot.is-dragging .kd-bot-stage {
       animation: none;
-      transform: scale(1.08) rotate(-4deg);
+      transform: scale(1.07) rotate(-4deg);
+    }
+
+    #kdAssistantRoot:hover .kd-bot-stage {
+      transform: scale(1.06);
     }
 
     @keyframes kdHoverFloat {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-7px) rotate(1.5deg); }
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
     }
 
     .kd-shadow {
       position: absolute;
-      bottom: -3px;
+      bottom: 0;
       left: 50%;
       transform: translateX(-50%);
-      width: 38px;
-      height: 8px;
+      width: 44px;
+      height: 9px;
       border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.55) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+      background: radial-gradient(ellipse at center, rgba(34, 211, 238, 0.55) 0%, rgba(0, 0, 0, 0.4) 55%, transparent 100%);
       filter: blur(2px);
-      animation: kdShadowPulse 3.1s ease-in-out infinite;
+      animation: kdShadowPulse 3s ease-in-out infinite;
       pointer-events: none;
     }
 
     @keyframes kdShadowPulse {
-      0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.9; }
-      50% { transform: translateX(-50%) scale(0.76); opacity: 0.48; }
+      0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.85; }
+      50% { transform: translateX(-50%) scale(0.72); opacity: 0.42; }
     }
 
-    .kd-fab-antenna {
-      position: absolute;
-      top: -9px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 3.5px;
-      height: 11px;
-      background: linear-gradient(180deg, #7dd3fc, #0284c7);
+    /* Antenna */
+    .kd-antenna {
+      width: 4px;
+      height: 9px;
+      background: linear-gradient(180deg, #f8fafc, #cbd5e1);
       border-radius: 3px;
+      margin-bottom: -2px;
+      position: relative;
+      z-index: 1;
+      animation: kdAntennaSway 3s ease-in-out infinite;
       transform-origin: bottom center;
-      animation: kdAntennaWiggle 3.1s ease-in-out infinite;
+    }
+    @keyframes kdAntennaSway {
+      0%, 100% { transform: rotate(-3deg); }
+      50% { transform: rotate(4deg); }
     }
 
-    .kd-fab-antenna::after {
-      content: '';
+    /* Head + Round Ears */
+    .kd-head-wrap {
+      position: relative;
+      width: 62px;
+      height: 44px;
+      z-index: 3;
+    }
+
+    .kd-ear-round {
       position: absolute;
-      top: -7px;
-      left: -3.5px;
-      width: 10px;
-      height: 10px;
-      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #38bdf8 45%, #0284c7 100%);
+      top: -5px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
-      box-shadow: 0 0 12px #00f2fe, 0 0 22px rgba(56, 189, 248, 0.8);
-      animation: kdPulseDot 1.6s ease-in-out infinite;
-    }
-
-    @keyframes kdAntennaWiggle {
-      0%, 100% { transform: translateX(-50%) rotate(-3deg); }
-      50% { transform: translateX(-50%) rotate(4deg); }
-    }
-
-    @keyframes kdPulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.28); opacity: 0.82; }
-    }
-
-    .kd-ear {
-      position: absolute;
-      top: 21px;
-      width: 9px;
-      height: 20px;
-      border-radius: 5px;
-      background: linear-gradient(180deg, #475569 0%, #0f172a 100%);
-      border: 1.5px solid #38bdf8;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.35);
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e2e8f0 70%, #94a3b8 100%);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25), 0 0 12px rgba(34, 211, 238, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       z-index: 1;
     }
-    .kd-ear.left { left: -4px; }
-    .kd-ear.right { right: -4px; }
+    .kd-ear-round.left { left: -4px; }
+    .kd-ear-round.right { right: -4px; }
+    .kd-ear-round::after {
+      content: '';
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #312e81 0%, #0f172a 100%);
+    }
 
-    .kd-head-shell {
+    .kd-head-white {
       position: relative;
-      width: 58px;
-      height: 52px;
-      border-radius: 26px 26px 22px 22px;
-      background:
-        radial-gradient(circle at 30% 22%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.08) 26%, transparent 52%),
-        radial-gradient(circle at 50% 85%, rgba(14, 165, 233, 0.35) 0%, transparent 55%),
-        linear-gradient(155deg, #334155 0%, #1e293b 42%, #091020 100%);
-      border: 2px solid rgba(56, 189, 248, 0.88);
+      width: 62px;
+      height: 44px;
+      border-radius: 28px 28px 24px 24px;
+      background: radial-gradient(circle at 32% 20%, #ffffff 0%, #f1f5f9 55%, #cbd5e1 100%);
       box-shadow:
-        0 12px 24px rgba(0, 0, 0, 0.65),
-        0 0 18px rgba(56, 189, 248, 0.42),
-        inset 0 4px 7px rgba(255, 255, 255, 0.25),
-        inset 0 -6px 10px rgba(0, 0, 0, 0.58);
+        0 6px 16px rgba(0, 0, 0, 0.38),
+        0 0 18px rgba(34, 211, 238, 0.38),
+        inset 0 -3px 6px rgba(100, 116, 139, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .kd-visor-dark {
+      width: 48px;
+      height: 29px;
+      margin-top: 2px;
+      border-radius: 17px 17px 14px 14px;
+      background: radial-gradient(circle at 50% 25%, #1e1b4b 0%, #090d24 72%, #020617 100%);
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 10px rgba(34, 211, 238, 0.25);
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      z-index: 2;
-      transition: box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-
-    .kd-fab:hover .kd-head-shell {
-      border-color: #7dd3fc;
-      box-shadow:
-        0 14px 28px rgba(0, 0, 0, 0.72),
-        0 0 26px rgba(56, 189, 248, 0.78),
-        inset 0 4px 8px rgba(255, 255, 255, 0.35),
-        inset 0 -6px 10px rgba(0, 0, 0, 0.58);
-    }
-
-    .kd-head-shell::before {
-      content: '';
-      position: absolute;
-      top: 5px;
-      left: 12px;
-      width: 24px;
-      height: 7px;
-      border-radius: 50%;
-      background: linear-gradient(90deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.08));
-      transform: rotate(-14deg);
-      pointer-events: none;
-    }
-
-    .kd-fab-visor {
-      width: 44px;
-      height: 23px;
-      margin-top: 2px;
-      background: linear-gradient(180deg, #020617 0%, #0b1930 100%);
-      border: 1.5px solid rgba(56, 189, 248, 0.65);
-      border-radius: 11px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      position: relative;
       overflow: hidden;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 0 10px rgba(14, 165, 233, 0.25);
     }
 
-    .kd-fab-visor::after {
+    .kd-visor-dark::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(120deg, transparent 30%, rgba(125, 211, 252, 0.28) 50%, transparent 70%);
-      transform: translateX(-100%);
-      animation: kdVisorSheen 4.2s ease-in-out infinite;
+      background: linear-gradient(120deg, transparent 28%, rgba(255, 255, 255, 0.16) 50%, transparent 72%);
+      transform: translateX(-120%);
+      animation: kdVisorSheen 4.5s ease-in-out infinite;
       pointer-events: none;
     }
-
     @keyframes kdVisorSheen {
-      0%, 70% { transform: translateX(-120%); }
+      0%, 72% { transform: translateX(-120%); }
       100% { transform: translateX(120%); }
     }
 
-    .kd-fab-eye {
-      width: 8px;
-      height: 9px;
-      background: radial-gradient(circle at 35% 30%, #e0f2fe 0%, #00f2fe 60%, #0284c7 100%);
-      border-radius: 50%;
-      box-shadow: 0 0 10px #00f2fe;
+    .kd-eyes-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-top: -1px;
       transition: transform 0.08s linear;
-      animation: kdBlink 4.6s infinite;
     }
 
-    @keyframes kdBlink {
-      0%, 45%, 49%, 100% { height: 9px; }
-      47% { height: 1.5px; }
+    /* Happy curved glowing cyan eyes */
+    .kd-happy-eye {
+      width: 12px;
+      height: 7px;
+      border-top: 3.5px solid #22d3ee;
+      border-radius: 50% 50% 0 0;
+      filter: drop-shadow(0 0 5px #00f2fe);
+      transform-origin: center bottom;
+      transition: all 0.16s ease;
     }
 
-    .kd-hand {
-      position: absolute;
-      right: -11px;
-      bottom: 9px;
+    /* Automatic blink & playful wink classes */
+    .kd-happy-eye.is-blink,
+    .kd-happy-eye.is-wink {
+      border-top-width: 2.5px;
+      height: 2px;
+      border-radius: 4px;
+      transform: translateY(2px) scaleX(0.95);
+      filter: drop-shadow(0 0 7px #7dd3fc);
+    }
+
+    .kd-smile {
       width: 11px;
-      height: 15px;
-      border-radius: 6px;
-      background: linear-gradient(145deg, #334155, #0f172a);
-      border: 1.5px solid #38bdf8;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
-      transform-origin: bottom left;
-      z-index: 3;
-      transition: transform 0.2s ease;
+      height: 5px;
+      margin-top: 2px;
+      border-bottom: 2px solid #22d3ee;
+      border-radius: 0 0 12px 12px;
+      filter: drop-shadow(0 0 4px #00f2fe);
     }
 
-    .kd-fab:hover .kd-hand {
-      animation: kdWave 0.7s ease-in-out infinite alternate;
+    /* Rounded floating body + chest core + waving arms */
+    .kd-body-wrap {
+      position: relative;
+      width: 46px;
+      height: 36px;
+      margin-top: -5px;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    @keyframes kdWave {
-      from { transform: rotate(8deg); }
-      to { transform: rotate(42deg) translateY(-3px); }
+    .kd-torso-white {
+      width: 38px;
+      height: 36px;
+      border-radius: 18px 18px 22px 22px;
+      background: radial-gradient(circle at 30% 25%, #ffffff 0%, #e2e8f0 65%, #94a3b8 100%);
+      box-shadow:
+        0 8px 18px rgba(0, 0, 0, 0.38),
+        inset -3px -4px 8px rgba(100, 116, 139, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .kd-core-ring {
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #312e81 0%, #090d24 100%);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 0 10px rgba(34, 211, 238, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .kd-core-glow {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #e0f2fe 0%, #22d3ee 60%, #0284c7 100%);
+      box-shadow: 0 0 10px #22d3ee, 0 0 16px rgba(34, 211, 238, 0.7);
+      animation: kdPulseDot 1.8s ease-in-out infinite;
+    }
+
+    .kd-arm {
+      position: absolute;
+      top: 4px;
+      width: 11px;
+      height: 24px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
+      transform-origin: top center;
+      z-index: 1;
+    }
+    .kd-arm::after {
+      content: '';
+      position: absolute;
+      bottom: 6px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #1e293b;
+      opacity: 0.7;
+    }
+
+    .kd-arm.left {
+      left: -6px;
+      transform: rotate(22deg);
+    }
+
+    .kd-arm.right {
+      right: -6px;
+      transform: rotate(-22deg);
+    }
+
+    /* Interactive waving animation (on hover or idle wave trigger) */
+    #kdAssistantRoot:hover .kd-arm.right,
+    .kd-arm.right.is-waving {
+      animation: kdArmWave 0.6s ease-in-out infinite alternate;
+      z-index: 4;
+    }
+
+    @keyframes kdArmWave {
+      0% { transform: rotate(-118deg) translateY(-2px); }
+      100% { transform: rotate(-152deg) translateY(-4px); }
     }
 
     .kd-fab-badge {
       position: absolute;
-      bottom: -5px;
+      bottom: 2px;
       left: 50%;
       transform: translateX(-50%);
       background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
       color: #ffffff;
       font-size: 9px;
       font-weight: 800;
-      letter-spacing: 0.7px;
-      padding: 1px 8px;
+      letter-spacing: 0.8px;
+      padding: 1px 9px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.8);
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
       z-index: 5;
     }
 
+    @keyframes kdPulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.8; }
+    }
+
+    /* AI Chat / Hub Navigator Panel */
     .kd-panel {
       position: absolute;
       right: 0;
-      bottom: 82px;
-      width: 340px;
-      max-width: calc(100vw - 28px);
-      max-height: min(540px, calc(100vh - 110px));
+      bottom: 112px;
+      width: 356px;
+      max-width: calc(100vw - 24px);
+      max-height: min(560px, calc(100vh - 120px));
       background: rgba(11, 17, 32, 0.96);
-      border: 1.5px solid rgba(56, 189, 248, 0.55);
-      border-radius: 20px;
-      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.75), 0 0 24px rgba(56, 189, 248, 0.2);
+      border: 1.5px solid rgba(56, 189, 248, 0.6);
+      border-radius: 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), 0 0 28px rgba(34, 211, 238, 0.22);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
       display: none;
@@ -1134,6 +1352,7 @@
       color: #ffffff;
       user-select: text;
       touch-action: auto;
+      z-index: 99992;
     }
 
     .kd-panel.open {
@@ -1143,8 +1362,8 @@
 
     .kd-panel.pos-left  { left: 0; right: auto; }
     .kd-panel.pos-right { right: 0; left: auto; }
-    .kd-panel.pos-below { top: 82px; bottom: auto; }
-    .kd-panel.pos-above { bottom: 82px; top: auto; }
+    .kd-panel.pos-below { top: 110px; bottom: auto; }
+    .kd-panel.pos-above { bottom: 112px; top: auto; }
 
     @keyframes kdSlideIn {
       from { opacity: 0; transform: translateY(8px) scale(0.97); }
@@ -1156,22 +1375,22 @@
       align-items: center;
       justify-content: space-between;
       padding: 12px 14px;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(15, 23, 42, 0.9));
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(15, 23, 42, 0.92));
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .kd-header-left { display: flex; align-items: center; gap: 10px; }
 
     .kd-mini-avatar {
-      width: 30px; height: 30px; border-radius: 10px;
-      background: #0f172a; border: 1.5px solid #38bdf8;
+      width: 32px; height: 32px; border-radius: 11px;
+      background: #0f172a; border: 1.5px solid #22d3ee;
       display: flex; align-items: center; justify-content: center;
-      font-size: 10px; font-weight: 800; color: #00f2fe;
-      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+      font-size: 10.5px; font-weight: 800; color: #22d3ee;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.4);
     }
 
     .kd-header-title { font-size: 13px; font-weight: 800; color: #ffffff; line-height: 1.15; }
-    .kd-header-sub { font-size: 10px; color: #7dd3fc; font-weight: 600; }
+    .kd-header-sub { font-size: 10px; color: #7dd3fc; font-weight: 600; display: flex; align-items: center; gap: 5px; }
 
     .kd-close-btn {
       background: transparent; border: none; color: rgba(255, 255, 255, 0.7);
@@ -1180,16 +1399,38 @@
     .kd-close-btn:hover { color: #f87171; }
 
     .kd-body {
-      padding: 12px; overflow-y: auto; display: flex;
-      flex-direction: column; gap: 10px; flex: 1;
+      padding: 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
     }
 
     .kd-msg {
-      background: rgba(30, 41, 59, 0.85); border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px 12px 12px 4px; padding: 9px 12px;
-      font-size: 11.5px; line-height: 1.45; color: #f1f5f9;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px 14px 14px 4px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #f1f5f9;
     }
     .kd-msg strong { color: #38bdf8; }
+
+    .kd-msg-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(37, 99, 235, 0.26));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 14px 14px 4px 14px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #e0f2fe;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
 
     .kd-calendar-cta {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -1206,39 +1447,68 @@
     .kd-section-label {
       font-size: 9.5px; font-weight: 800; letter-spacing: 0.7px;
       text-transform: uppercase; color: #94a3b8; margin-top: 2px;
+      display: flex; align-items: center; justify-content: space-between;
     }
 
     .kd-folder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 
     .kd-folder-btn {
-      display: flex; align-items: center; gap: 6px; padding: 7px 9px;
-      border-radius: 10px; background: rgba(255, 255, 255, 0.07);
-      border: 1px solid rgba(255, 255, 255, 0.15); color: #f8fafc;
-      font-size: 10px; font-weight: 700; cursor: pointer; text-align: left;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 8px 9px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+      font-size: 10px; font-weight: 700;
+      cursor: pointer; text-align: left;
       transition: all 0.15s ease;
     }
-    .kd-folder-btn:hover { background: rgba(56, 189, 248, 0.2); border-color: rgba(56, 189, 248, 0.55); }
-    .kd-folder-btn i { font-size: 14px; color: #38bdf8; flex-shrink: 0; }
+    .kd-folder-btn-left {
+      display: flex; align-items: center; gap: 6px; min-width: 0;
+    }
+    .kd-folder-btn:hover {
+      background: rgba(34, 211, 238, 0.18);
+      border-color: rgba(34, 211, 238, 0.65);
+      transform: translateY(-1px);
+    }
+    .kd-folder-btn i { font-size: 14px; color: #22d3ee; flex-shrink: 0; }
     .kd-folder-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kd-folder-count {
+      font-size: 9px; font-weight: 800; color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.18);
+      padding: 1px 5px; border-radius: 999px; flex-shrink: 0;
+    }
 
-    .kd-links-list { display: flex; flex-direction: column; gap: 5px; }
+    .kd-links-list { display: flex; flex-direction: column; gap: 6px; }
 
     .kd-link-item {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 7px 10px; border-radius: 9px;
-      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.14);
       color: #f8fafc !important; text-decoration: none !important;
-      font-size: 11px; font-weight: 600; transition: all 0.15s ease;
+      font-size: 11px; font-weight: 600;
+      transition: all 0.15s ease;
     }
-    .kd-link-item:hover { border-color: #38bdf8; background: rgba(56, 189, 248, 0.15); }
+    .kd-link-item:hover {
+      border-color: #22d3ee;
+      background: rgba(34, 211, 238, 0.14);
+      transform: translateX(2px);
+    }
+    .kd-link-item i { color: #38bdf8; font-size: 15px; flex-shrink: 0; }
 
     .kd-back-btn {
-      background: transparent; border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #cbd5e1; font-size: 10.5px; font-weight: 700;
-      padding: 4px 10px; border-radius: 999px; cursor: pointer;
-      align-self: flex-start; display: inline-flex; align-items: center; gap: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #e2e8f0;
+      font-size: 10.5px; font-weight: 700;
+      padding: 5px 11px; border-radius: 999px;
+      cursor: pointer; align-self: flex-start;
+      display: inline-flex; align-items: center; gap: 4px;
+      transition: all 0.15s ease;
     }
-    .kd-back-btn:hover { border-color: #38bdf8; color: #ffffff; }
+    .kd-back-btn:hover { border-color: #22d3ee; color: #ffffff; background: rgba(34, 211, 238, 0.15); }
 
     .kd-input-row {
       display: flex; gap: 6px; padding: 10px 12px;
@@ -1249,21 +1519,16 @@
     .kd-input {
       flex: 1; background: rgba(0, 0, 0, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 999px; padding: 7px 12px;
+      border-radius: 999px; padding: 8px 13px;
       color: #ffffff; font-size: 11.5px; outline: none;
     }
-    .kd-input:focus { border-color: #38bdf8; }
+    .kd-input:focus { border-color: #22d3ee; }
 
     .kd-send-btn {
       width: 34px; height: 34px; border-radius: 50%; border: none;
       background: linear-gradient(135deg, #0ea5e9, #3b82f6); color: #ffffff;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
       font-size: 16px; flex-shrink: 0;
-    }
-
-    .kd-nav-highlight {
-      box-shadow: 0 0 0 2px #38bdf8, 0 0 18px rgba(56, 189, 248, 0.75) !important;
-      transition: box-shadow 0.25s ease;
     }
 
     body.light-theme .kd-panel {
@@ -1275,23 +1540,32 @@
     body.light-theme .kd-header-sub { color: #0284c7; }
     body.light-theme .kd-close-btn { color: #475569; }
     body.light-theme .kd-msg { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
+    body.light-theme .kd-msg-user { background: #e0f2fe; border-color: #7dd3fc; color: #0c4a6e; }
     body.light-theme .kd-folder-btn,
     body.light-theme .kd-link-item { background: #f8fafc; border-color: #cbd5e1; color: #0f172a !important; }
     body.light-theme .kd-folder-btn:hover,
     body.light-theme .kd-link-item:hover { background: #e0f2fe; border-color: #0284c7; }
-    body.light-theme .kd-back-btn { border-color: #cbd5e1; color: #334155; }
+    body.light-theme .kd-back-btn { border-color: #cbd5e1; color: #334155; background: #f8fafc; }
     body.light-theme .kd-input-row { background: #f8fafc; border-top-color: #cbd5e1; }
     body.light-theme .kd-input { background: #ffffff; border-color: #cbd5e1; color: #0f172a; }
   </style>
 
   <div id="kdAssistantRoot" aria-label="KD Hub Assistant">
+    <!-- Hi-Tech Hover Greeting Note -->
+    <div class="kd-greeting-bubble" id="kdGreetingBubble" role="tooltip">
+      <div class="kd-bubble-status"><span class="kd-status-dot"></span> KD · ONLINE</div>
+      <div class="kd-bubble-text">
+        Hi, I'm <strong>KD</strong>! Need help navigating the <strong>HUB</strong>? Just click me!
+      </div>
+    </div>
+
     <div class="kd-panel" id="kdPanel" role="dialog" aria-label="KD Assistant">
       <div class="kd-panel-header">
         <div class="kd-header-left">
           <div class="kd-mini-avatar">KD</div>
           <div>
             <div class="kd-header-title">KD — Hub Assistant</div>
-            <div class="kd-header-sub">Drag me anywhere · Click to navigate</div>
+            <div class="kd-header-sub"><span class="kd-status-dot"></span> Online · Click a folder or search</div>
           </div>
         </div>
         <button type="button" class="kd-close-btn" id="kdCloseBtn" aria-label="Close KD Assistant">&times;</button>
@@ -1305,57 +1579,215 @@
       </form>
     </div>
 
+    <!-- Cute White & Cyan 3D Interactive Floating Robot -->
     <button type="button" class="kd-fab" id="kdFabBtn" title="Click to open · Drag to move KD" aria-label="Open KD Robot Assistant">
       <span class="kd-shadow" aria-hidden="true"></span>
-      <span class="kd-bot-3d" id="kdBot3d" aria-hidden="true">
-        <span class="kd-fab-antenna"></span>
-        <span class="kd-ear left"></span>
-        <span class="kd-ear right"></span>
-        <span class="kd-head-shell">
-          <span class="kd-fab-visor">
-            <span class="kd-fab-eye" id="kdEyeL"></span>
-            <span class="kd-fab-eye" id="kdEyeR"></span>
+      <span class="kd-bot-stage" id="kdBotStage" aria-hidden="true">
+        <span class="kd-antenna"></span>
+        <span class="kd-head-wrap">
+          <span class="kd-ear-round left"></span>
+          <span class="kd-ear-round right"></span>
+          <span class="kd-head-white">
+            <span class="kd-visor-dark">
+              <span class="kd-eyes-row" id="kdEyesRow">
+                <span class="kd-happy-eye" id="kdEyeL"></span>
+                <span class="kd-happy-eye" id="kdEyeR"></span>
+              </span>
+              <span class="kd-smile"></span>
+            </span>
           </span>
         </span>
-        <span class="kd-hand"></span>
-        <span class="kd-fab-badge">KD</span>
+        <span class="kd-body-wrap">
+          <span class="kd-arm left"></span>
+          <span class="kd-torso-white">
+            <span class="kd-core-ring">
+              <span class="kd-core-glow"></span>
+            </span>
+          </span>
+          <span class="kd-arm right" id="kdArmRight"></span>
+        </span>
       </span>
+      <span class="kd-fab-badge">KD</span>
     </button>
   </div>
 
   <script>
     (function () {
       var KD_BOOKING_CALENDAR_URL = './booking-calendar.html';
-      var KD_POS_KEY = 'sbhub_kd_pos_v1';
+      var KD_POS_KEY = 'sbhub_kd_pos_v2';
 
+      /* Self-contained directory — works 100% independently without relying on the sidebar DOM */
       var KD_FOLDERS = [
-        { id: 'sub-internal',        label: 'INTERNAL',         icon: 'bx-home-alt' },
-        { id: 'sub-dailytask',       label: 'DAILY TASKS',      icon: 'bx-task' },
-        { id: 'sub-dailymonitoring', label: 'DAILY MONITORING', icon: 'bx-line-chart' },
-        { id: 'sub-backoffice',      label: 'BACK OFFICE',      icon: 'bx-briefcase-alt-2' },
-        { id: 'sub-multimonitor',    label: 'MULTI-MONITOR',    icon: 'bx-desktop' },
-        { id: 'sub-betradar',        label: 'BETRADAR',         icon: 'bx-radar' },
-        { id: 'sub-ownbrands',       label: 'OWN BRANDS',       icon: 'bx-layer' },
-        { id: 'sub-priceref',        label: 'PRICE REFERENCES', icon: 'bx-data' },
-        { id: 'sub-procedures',      label: 'PROCEDURES',       icon: 'bx-file' }
+        {
+          id: 'sub-internal',
+          label: 'INTERNAL',
+          icon: 'bx-home-alt',
+          links: [
+            { label: 'DAILY DUTY', href: 'duties.html' },
+            { label: 'ROTA', href: 'rota.html' },
+            { label: 'DAILY BIG WINNERS', href: 'https://reliancedigi-my.sharepoint.com/:x:/p/ann/IQCWP022FAMHSY-z3-eV0c9XAWFWLrVAPb9xSCUut_VuZ9U?rtime=BxZTEFXS3kg' },
+            { label: 'HANDOVER', href: 'handover.html' }
+          ]
+        },
+        {
+          id: 'sub-dailytask',
+          label: 'DAILY TASKS',
+          icon: 'bx-task',
+          links: [
+            { label: 'TOP PICKS', href: 'boostschedule.html' },
+            { label: 'EDGE BOOST (MIG)', href: 'https://docs.google.com/spreadsheets/d/1Pl8XVaYNEaupKx57HlXbWibsIeR7a28UfemRasxJ8RY/edit?gid=1450723096#gid=1450723096' },
+            { label: 'IBET BOOST (MIG)', href: 'https://docs.google.com/spreadsheets/d/18ZJNs7wJ37-4sAHX5CNMfqQQcmpfy1cIvP19tHI7rY4/edit?gid=784209986#gid=784209986' },
+            { label: 'KT SPORTS CHECK', href: 'https://docs.google.com/spreadsheets/d/1-sft6uXe-D4GlDng96bMfWcOC4492WA3lkuO8gaUqQ4/edit?gid=0#gid=0' },
+            { label: 'PREDICTION OFFER CHECK', href: 'https://polymarket.com/breaking' },
+            { label: 'EDGE BOOST SYS', href: 'edge_boosts.html' },
+            { label: 'IBET BOOST SYS', href: 'ibet_boosts.html' }
+          ]
+        },
+        {
+          id: 'sub-dailymonitoring',
+          label: 'DAILY MONITORING',
+          icon: 'bx-line-chart',
+          links: [
+            { label: 'Edge - Client Changes Team Tracking', href: 'https://docs.google.com/spreadsheets/d/1qruVq-HZCyM0uDgnYSqFhccXKnMkqJ8z/edit?gid=1305147410#gid=1305147410' },
+            { label: 'iBet - Client Changes Team Tracking', href: 'https://docs.google.com/spreadsheets/d/1OcaMz_AOUeRsWIVplbnk2XAna62m3IKa/edit?gid=457800468#gid=457800468' },
+            { label: 'PuBs - Client Changes Team Tracking', href: 'https://docs.google.com/spreadsheets/d/1U-Dmc628kHQabzJGoBeEgRus5PiRhgSd/edit?pli=1&gid=1983372695#gid=1983372695' },
+            { label: '7a/KT- Client Changes Team Tracking', href: '#7a' },
+            { label: 'GREEN CRM', href: 'https://docs.google.com/spreadsheets/d/11STKO4Xsj0a8iTuUXSCXC-XEE4-7qmF9/edit?pli=1&gid=1701374259#gid=1701374259' },
+            { label: 'RED CRM', href: 'https://docs.google.com/spreadsheets/d/1gPks2FdHyOOTiILvn553miz32WeEtOpx/edit?gid=1701374259#gid=1701374259' }
+          ]
+        },
+        {
+          id: 'sub-backoffice',
+          label: 'BACK OFFICE',
+          icon: 'bx-briefcase-alt-2',
+          links: [
+            { label: 'QBET/55/30', href: 'https://betbook.center/qbet/bets' },
+            { label: 'IBET', href: 'https://mga-betbook.center/ibet/bets' },
+            { label: 'PUBS', href: 'https://eu-b7k.center/pubs8/bets' }
+          ]
+        },
+        {
+          id: 'sub-multimonitor',
+          label: 'MULTI-MONITOR',
+          icon: 'bx-desktop',
+          links: [
+            { label: 'EDGE PREDICTION TICKER', href: 'https://betbook.center/monitor?providerIds=prediction_markets' },
+            { label: 'PUBS PREDICTION TICKER', href: 'https://eu-b7k.center/monitor?providerIds=prediction_markets' },
+            { label: 'QBET/55/30 REJECTED', href: 'https://betbook.center/monitor' },
+            { label: 'PUBS REJECTED', href: 'https://eu-b7k.center/monitor' }
+          ]
+        },
+        {
+          id: 'sub-betradar',
+          label: 'BETRADAR',
+          icon: 'bx-radar',
+          links: [
+            { label: 'MTS', href: 'https://mtsc-its.betradar.com/' },
+            { label: 'CTRL PORTAL', href: 'https://portal.betradar.com/' }
+          ]
+        },
+        {
+          id: 'sub-ownbrands',
+          label: 'OWN BRANDS',
+          icon: 'bx-layer',
+          links: [
+            { label: '7A', href: 'https://www.7abet.com/en-UN' },
+            { label: 'QBET', href: 'https://www.qbet.com/en-UN' },
+            { label: '55BET', href: 'https://www.55bet.com/en-UN' },
+            { label: '30BET', href: 'https://www.30bet.com/en-UN' },
+            { label: 'GQBET', href: 'https://www.gqbet.vip/en-UN/' },
+            { label: 'BVBET', href: 'https://www.bvbet.com/en-UN' },
+            { label: 'IBET', href: 'https://www.ibet.com/en-UN/sportsbook/price-boost/football' },
+            { label: 'PUBS', href: 'https://pubs.com/en-us' },
+            { label: 'MWBET', href: 'https://www.mwbet.com/en-LL/sportsbook' }
+          ]
+        },
+        {
+          id: 'sub-priceref',
+          label: 'PRICE REFERENCES',
+          icon: 'bx-data',
+          links: [
+            { label: 'FLASHSCORE', href: 'https://www.flashscore.com/' },
+            { label: 'BETSAPI', href: 'https://betsapi.com/' },
+            { label: 'ODDSPORTAL', href: 'https://www.oddsportal.com/football/' },
+            { label: 'ODDSCHECKER', href: 'https://www.oddschecker.com/' },
+            { label: 'BETFAIR', href: 'https://www.betfair.com/exchange/plus/' },
+            { label: 'BET365', href: 'https://www.bet365.com/' },
+            { label: 'PINNACLE', href: 'https://www.pinnacle.com/' },
+            { label: 'GGBET', href: 'https://gg.bet/' },
+            { label: 'UNIBET', href: 'https://www.unibet.com.au/' },
+            { label: 'SOFASCORE', href: 'https://www.sofascore.com/' },
+            { label: 'MARATHONBET', href: 'https://www.marathonbet.com/' },
+            { label: 'FONBET', href: 'https://fonbet.com/' }
+          ]
+        },
+        {
+          id: 'sub-procedures',
+          label: 'PROCEDURES',
+          icon: 'bx-file',
+          links: [
+            { label: 'CONFLUENCE', href: 'https://ibet.atlassian.net/wiki/spaces/Sportsbook/overview' },
+            { label: 'WORKSPACE', href: 'workspace.html' }
+          ]
+        }
       ];
 
       var root = document.getElementById('kdAssistantRoot');
       var panel = document.getElementById('kdPanel');
       var body = document.getElementById('kdBody');
       var fab = document.getElementById('kdFabBtn');
-      var bot3d = document.getElementById('kdBot3d');
+      var eyesRow = document.getElementById('kdEyesRow');
       var eyeL = document.getElementById('kdEyeL');
       var eyeR = document.getElementById('kdEyeR');
+      var armRight = document.getElementById('kdArmRight');
       var closeBtn = document.getElementById('kdCloseBtn');
       var form = document.getElementById('kdForm');
       var input = document.getElementById('kdSearchInput');
+      var bubble = document.getElementById('kdGreetingBubble');
 
       if (!root || !panel || !body || !fab) return;
 
       function esc(s) {
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
+
+      /* Playful idle interactions: natural blink, occasional wink, occasional wave */
+      function triggerBlink() {
+        if (!eyeL || !eyeR) return;
+        eyeL.classList.add('is-blink');
+        eyeR.classList.add('is-blink');
+        setTimeout(function () {
+          eyeL.classList.remove('is-blink');
+          eyeR.classList.remove('is-blink');
+        }, 160);
+      }
+
+      function triggerWink() {
+        if (!eyeR) return;
+        eyeR.classList.add('is-wink');
+        setTimeout(function () {
+          eyeR.classList.remove('is-wink');
+        }, 380);
+      }
+
+      function triggerWave() {
+        if (!armRight) return;
+        armRight.classList.add('is-waving');
+        setTimeout(function () {
+          armRight.classList.remove('is-waving');
+        }, 1800);
+      }
+
+      setInterval(function () {
+        var r = Math.random();
+        if (r < 0.55) triggerBlink();
+        else if (r < 0.85) triggerWink();
+        else triggerWave();
+      }, 3600);
+
+      fab.addEventListener('mouseenter', function () {
+        triggerWink();
+      });
 
       function clampPos(x, y) {
         var pad = 12;
@@ -1375,6 +1807,17 @@
         panel.classList.toggle('pos-right', !openRight);
         panel.classList.toggle('pos-below', openBelow);
         panel.classList.toggle('pos-above', !openBelow);
+
+        if (bubble) {
+          var bubbleHalfW = 110;
+          var centerX = rect.left + rect.width / 2;
+          var alignLeft = centerX < bubbleHalfW + 12;
+          var alignRight = window.innerWidth - centerX < bubbleHalfW + 12;
+          var showBelow = rect.top < 125;
+          bubble.classList.toggle('bubble-align-left', alignLeft);
+          bubble.classList.toggle('bubble-align-right', !alignLeft && alignRight);
+          bubble.classList.toggle('bubble-below', showBelow);
+        }
       }
 
       function applyPos(x, y, save) {
@@ -1387,6 +1830,18 @@
         }
       }
 
+      function getDefaultSidebarMiddlePos() {
+        if (window.innerWidth <= 768) {
+          return { x: window.innerWidth - 96, y: window.innerHeight - 120 };
+        }
+        var sidebar = document.getElementById('mainSidebar');
+        var sidebarWidth = (sidebar && sidebar.offsetWidth > 0) ? sidebar.offsetWidth : 225;
+        return {
+          x: Math.round((sidebarWidth - 82) / 2),
+          y: Math.round(window.innerHeight * 0.38)
+        };
+      }
+
       (function initPosition() {
         try {
           var saved = JSON.parse(localStorage.getItem(KD_POS_KEY) || 'null');
@@ -1395,7 +1850,8 @@
             return;
           }
         } catch (e) {}
-        applyPos(window.innerWidth - 92, window.innerHeight - 96, false);
+        var def = getDefaultSidebarMiddlePos();
+        applyPos(def.x, def.y, false);
       })();
 
       window.addEventListener('resize', function () {
@@ -1422,7 +1878,7 @@
       });
 
       window.addEventListener('pointermove', function (e) {
-        if (!dragging && bot3d && eyeL && eyeR) {
+        if (!dragging && eyesRow) {
           var r = fab.getBoundingClientRect();
           var cx = r.left + r.width / 2;
           var cy = r.top + r.height / 2;
@@ -1431,14 +1887,10 @@
           var dist = Math.hypot(dx, dy);
           if (dist < 420) {
             var ang = Math.atan2(dy, dx);
-            var eyeMove = Math.min(3.5, dist / 60);
-            var ex = Math.cos(ang) * eyeMove;
-            var ey = Math.sin(ang) * eyeMove;
-            eyeL.style.transform = 'translate(' + ex + 'px,' + ey + 'px)';
-            eyeR.style.transform = 'translate(' + ex + 'px,' + ey + 'px)';
+            var move = Math.min(3.2, dist / 65);
+            eyesRow.style.transform = 'translate(' + (Math.cos(ang) * move) + 'px,' + (Math.sin(ang) * move) + 'px)';
           } else {
-            eyeL.style.transform = '';
-            eyeR.style.transform = '';
+            eyesRow.style.transform = '';
           }
         }
 
@@ -1464,83 +1916,77 @@
         }
       });
 
+      function setPanelOpen(open) {
+        updatePanelAnchor();
+        panel.classList.toggle('open', open);
+        root.classList.toggle('is-open', open);
+        if (open) {
+          renderHome();
+          triggerWave();
+          setTimeout(function () { input.focus(); }, 60);
+        }
+      }
+
       fab.addEventListener('click', function (e) {
         e.stopPropagation();
         if (moved) { moved = false; return; }
-        updatePanelAnchor();
-        var opening = !panel.classList.contains('open');
-        panel.classList.toggle('open', opening);
-        if (opening) {
-          renderHome();
-          setTimeout(function () { input.focus(); }, 60);
-        }
+        setPanelOpen(!panel.classList.contains('open'));
       });
 
-      function openFolderInSidebar(subMenuId) {
-        var menu = document.getElementById(subMenuId);
-        if (!menu) return;
-        var group = menu.closest('.nav-group');
-        var mainBtn = group ? group.querySelector('.nav-main-btn') : null;
-        var icon = mainBtn ? mainBtn.querySelector('.toggle-icon') : null;
-
+      window.openKDAssistant = function () {
         if (window.innerWidth <= 768 && typeof toggleMobileSidebar === 'function') {
-          toggleMobileSidebar(true);
+          toggleMobileSidebar(false);
         }
-
-        menu.classList.remove('collapsed');
-        if (icon) icon.style.transform = 'rotate(0deg)';
-        if (mainBtn) {
-          mainBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          mainBtn.classList.add('kd-nav-highlight');
-          setTimeout(function () { mainBtn.classList.remove('kd-nav-highlight'); }, 1800);
-        }
-      }
+        setPanelOpen(true);
+      };
 
       function renderHome() {
         var foldersHtml = KD_FOLDERS.map(function (f) {
           return '<button type="button" class="kd-folder-btn" data-kd-folder="' + f.id + '">' +
-                   '<i class="bx ' + f.icon + '"></i><span>' + esc(f.label) + '</span>' +
+                   '<span class="kd-folder-btn-left"><i class="bx ' + f.icon + '"></i><span>' + esc(f.label) + '</span></span>' +
+                   '<span class="kd-folder-count">' + f.links.length + '</span>' +
                  '</button>';
         }).join('');
 
         body.innerHTML =
-          '<div class="kd-msg">Hi! I\'m <strong>KD</strong>. What do you need in the <strong>HUB</strong> today? Pick an option below or type what you\'re looking for.</div>' +
+          '<div class="kd-msg">Hi! I\'m <strong>KD</strong>. What do you need in the <strong>HUB</strong> today? Pick a folder below to open its links right here, or type to search.</div>' +
           '<a class="kd-calendar-cta" href="' + esc(KD_BOOKING_CALENDAR_URL) + '" target="_blank" rel="noreferrer">' +
             '<span style="display:flex;align-items:center;gap:7px;"><i class="bx bx-calendar-check" style="font-size:17px;"></i> Check Booking Calendar</span>' +
             '<i class="bx bx-link-external"></i>' +
           '</a>' +
-          '<div class="kd-section-label">Navigate Folders / Tabs</div>' +
+          '<div class="kd-section-label"><span>All Hub Folders</span><span>Click to browse</span></div>' +
           '<div class="kd-folder-grid">' + foldersHtml + '</div>';
 
         body.querySelectorAll('[data-kd-folder]').forEach(function (btn) {
-          btn.addEventListener('click', function () {
-            var fid = btn.getAttribute('data-kd-folder');
-            openFolderInSidebar(fid);
-            renderFolderLinks(fid);
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            renderFolderLinks(btn.getAttribute('data-kd-folder'));
           });
         });
       }
 
-      function renderFolderLinks(subMenuId) {
-        var folder = KD_FOLDERS.find(function (f) { return f.id === subMenuId; });
-        var menu = document.getElementById(subMenuId);
-        var links = menu ? Array.prototype.slice.call(menu.querySelectorAll('a.nav-sub-btn')) : [];
+      function renderFolderLinks(folderId) {
+        var folder = KD_FOLDERS.find(function (f) { return f.id === folderId; });
+        if (!folder) { renderHome(); return; }
 
-        var itemsHtml = links.map(function (a) {
-          var label = a.textContent.trim();
-          var href = a.getAttribute('href') || '#';
-          var target = href.startsWith('#') ? '' : ' target="_blank" rel="noreferrer"';
-          return '<a class="kd-link-item" href="' + esc(href) + '"' + target + '>' +
-                   '<span>' + esc(label) + '</span><i class="bx bx-right-arrow-alt"></i>' +
+        var itemsHtml = folder.links.map(function (link) {
+          var target = link.href.startsWith('#') ? '' : ' target="_blank" rel="noreferrer"';
+          return '<a class="kd-link-item" href="' + esc(link.href) + '"' + target + '>' +
+                   '<span>' + esc(link.label) + '</span><i class="bx bx-link-external"></i>' +
                  '</a>';
         }).join('');
 
         body.innerHTML =
-          '<button type="button" class="kd-back-btn" id="kdBackHome"><i class="bx bx-chevron-left"></i> Back to Menu</button>' +
-          '<div class="kd-msg">I opened <strong>' + esc(folder ? folder.label : 'Folder') + '</strong> in the sidebar. You can also jump directly here:</div>' +
-          '<div class="kd-links-list">' + (itemsHtml || '<div class="kd-msg">No links found in this folder.</div>') + '</div>';
+          '<button type="button" class="kd-back-btn" id="kdBackHome"><i class="bx bx-chevron-left"></i> All Folders</button>' +
+          '<div class="kd-msg-user"><i class="bx ' + folder.icon + '"></i> ' + esc(folder.label) + '</div>' +
+          '<div class="kd-msg">Here are all <strong>' + folder.links.length + '</strong> links inside <strong>' + esc(folder.label) + '</strong>:</div>' +
+          '<div class="kd-links-list">' + itemsHtml + '</div>';
 
-        document.getElementById('kdBackHome').addEventListener('click', renderHome);
+        body.scrollTop = 0;
+        document.getElementById('kdBackHome').addEventListener('click', function (e) {
+          e.stopPropagation();
+          renderHome();
+        });
       }
 
       function renderSearch(query) {
@@ -1551,18 +1997,16 @@
         var matches = [];
 
         KD_FOLDERS.forEach(function (f) {
-          var menu = document.getElementById(f.id);
-          if (!menu) return;
-          var links = Array.prototype.slice.call(menu.querySelectorAll('a.nav-sub-btn'));
-          links.forEach(function (a) {
-            var label = a.textContent.trim();
-            if (label.toLowerCase().indexOf(q) !== -1 || f.label.toLowerCase().indexOf(q) !== -1) {
-              matches.push({ folder: f.label, label: label, href: a.getAttribute('href') || '#' });
+          f.links.forEach(function (link) {
+            if (link.label.toLowerCase().indexOf(q) !== -1 || f.label.toLowerCase().indexOf(q) !== -1) {
+              matches.push({ folder: f.label, label: link.label, href: link.href });
             }
           });
         });
 
-        var html = '<button type="button" class="kd-back-btn" id="kdBackHome"><i class="bx bx-chevron-left"></i> Back to Menu</button>';
+        var html =
+          '<button type="button" class="kd-back-btn" id="kdBackHome"><i class="bx bx-chevron-left"></i> All Folders</button>' +
+          '<div class="kd-msg-user"><i class="bx bx-search"></i> ' + esc(query) + '</div>';
 
         if (wantsCalendar) {
           html +=
@@ -1574,23 +2018,29 @@
         }
 
         if (matches.length) {
-          html += '<div class="kd-msg">Found <strong>' + matches.length + '</strong> matching tab(s) for "<strong>' + esc(query) + '</strong>":</div>';
+          html += '<div class="kd-msg">Found <strong>' + matches.length + '</strong> matching link(s) for "<strong>' + esc(query) + '</strong>":</div>';
           html += '<div class="kd-links-list">' + matches.map(function (m) {
             var target = m.href.startsWith('#') ? '' : ' target="_blank" rel="noreferrer"';
             return '<a class="kd-link-item" href="' + esc(m.href) + '"' + target + '>' +
-                     '<span>' + esc(m.label) + ' <small style="opacity:0.6;">(' + esc(m.folder) + ')</small></span>' +
-                     '<i class="bx bx-right-arrow-alt"></i>' +
+                     '<span>' + esc(m.label) + ' <small style="opacity:0.65;">(' + esc(m.folder) + ')</small></span>' +
+                     '<i class="bx bx-link-external"></i>' +
                    '</a>';
           }).join('') + '</div>';
         } else if (!wantsCalendar) {
-          html += '<div class="kd-msg">No tabs matched "<strong>' + esc(query) + '</strong>". Try another keyword or pick a folder from the menu.</div>';
+          html += '<div class="kd-msg">No links matched "<strong>' + esc(query) + '</strong>". Try another keyword or pick a folder from the menu.</div>';
         }
 
         body.innerHTML = html;
-        document.getElementById('kdBackHome').addEventListener('click', renderHome);
+        body.scrollTop = 0;
+        document.getElementById('kdBackHome').addEventListener('click', function (e) {
+          e.stopPropagation();
+          renderHome();
+        });
       }
 
-      closeBtn.addEventListener('click', function () { panel.classList.remove('open'); });
+      closeBtn.addEventListener('click', function () {
+        setPanelOpen(false);
+      });
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -1599,7 +2049,7 @@
 
       document.addEventListener('click', function (e) {
         if (!e.target.closest('#kdAssistantRoot')) {
-          panel.classList.remove('open');
+          setPanelOpen(false);
         }
       });
     })();
