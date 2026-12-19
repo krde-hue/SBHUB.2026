@@ -36,40 +36,7 @@
   <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
   
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="./styles.css?v=11.0.0">
-
-  <!-- Sidebar Menu Hidden: Keep Quick Launch in Original Bottom Position -->
-  <style>
-    /* Hide the sidebar search & folder menus while keeping them in DOM for full compatibility */
-    #mainSidebar .search-box,
-    #mainSidebar .nav-group {
-      display: none !important;
-    }
-
-    @media (min-width: 769px) {
-      #mainSidebar {
-        width: 225px !important;
-        min-width: 225px !important;
-        display: flex !important;
-        flex-direction: column !important;
-      }
-      .main-workspace {
-        flex: 1 1 auto !important;
-        min-width: 0 !important;
-      }
-    }
-
-    #mainSidebar .sidebar-menu-scroll {
-      flex: 1 1 auto !important;
-      display: flex !important;
-      flex-direction: column !important;
-    }
-
-    /* Restore Quick Launch to its original bottom position above Admin/Lock */
-    #mainSidebar .sidebar-quick-dock {
-      margin-top: auto !important;
-    }
-  </style>
+  <link rel="stylesheet" href="./styles.css?v=12.0.0">
 
   <!-- External Libraries -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -887,736 +854,176 @@
   </script>
 
   <!-- ============================================================
-       KD 3D INTERACTIVE ROBOT ASSISTANT (FULLY SELF-CONTAINED)
+       KD CHRISTMAS 3D ROBOT ASSISTANT (STYLES IN styles.css)
        ============================================================ -->
-  <style>
-    html:not(.sbhub-authenticated) #kdAssistantRoot {
-      display: none !important;
-    }
-
-    #kdAssistantRoot {
-      position: fixed;
-      left: 72px;
-      top: 38vh;
-      width: 82px;
-      height: 102px;
-      z-index: 99990;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      user-select: none;
-      touch-action: none;
-      overflow: visible;
-    }
-
-    /* Hi-tech hover greeting bubble */
-    .kd-greeting-bubble {
-      position: absolute;
-      bottom: 112px;
-      left: 50%;
-      transform: translateX(-50%) translateY(8px) scale(0.95);
-      width: 208px;
-      max-width: calc(100vw - 24px);
-      padding: 10px 12px 11px;
-      border-radius: 14px;
-      background: linear-gradient(155deg, rgba(11, 22, 44, 0.97) 0%, rgba(15, 23, 42, 0.95) 100%);
-      border: 1.5px solid rgba(34, 211, 238, 0.8);
-      box-shadow:
-        0 16px 36px rgba(0, 0, 0, 0.62),
-        0 0 20px rgba(34, 211, 238, 0.32),
-        inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      color: #f1f5f9;
-      font-size: 11px;
-      line-height: 1.45;
-      font-weight: 500;
-      text-align: left;
-      white-space: normal;
-      word-wrap: break-word;
-      pointer-events: none;
-      opacity: 0;
-      z-index: 99991;
-      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    #kdAssistantRoot:hover:not(.is-open):not(.is-dragging) .kd-greeting-bubble {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
-    }
-
-    .kd-greeting-bubble.bubble-align-left {
-      left: -6px;
-      transform: translateY(8px) scale(0.95);
-    }
-    #kdAssistantRoot:hover:not(.is-open):not(.is-dragging) .kd-greeting-bubble.bubble-align-left {
-      transform: translateY(0) scale(1);
-    }
-
-    .kd-greeting-bubble.bubble-align-right {
-      left: auto;
-      right: -6px;
-      transform: translateY(8px) scale(0.95);
-    }
-    #kdAssistantRoot:hover:not(.is-open):not(.is-dragging) .kd-greeting-bubble.bubble-align-right {
-      transform: translateY(0) scale(1);
-    }
-
-    .kd-greeting-bubble.bubble-below {
-      bottom: auto;
-      top: 110px;
-    }
-
-    .kd-greeting-bubble::after {
-      content: '';
-      position: absolute;
-      bottom: -6px;
-      left: 50%;
-      width: 10px;
-      height: 10px;
-      background: rgba(13, 23, 43, 0.97);
-      border-right: 1.5px solid rgba(34, 211, 238, 0.8);
-      border-bottom: 1.5px solid rgba(34, 211, 238, 0.8);
-      transform: translateX(-50%) rotate(45deg);
-    }
-    .kd-greeting-bubble.bubble-align-left::after { left: 42px; transform: rotate(45deg); }
-    .kd-greeting-bubble.bubble-align-right::after { left: auto; right: 36px; transform: rotate(45deg); }
-    .kd-greeting-bubble.bubble-below::after {
-      bottom: auto; top: -6px;
-      border-right: none; border-bottom: none;
-      border-left: 1.5px solid rgba(34, 211, 238, 0.8);
-      border-top: 1.5px solid rgba(34, 211, 238, 0.8);
-    }
-
-    .kd-bubble-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 8.5px;
-      font-weight: 800;
-      letter-spacing: 0.7px;
-      color: #22d3ee;
-      text-transform: uppercase;
-      margin-bottom: 4px;
-    }
-
-    .kd-status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: #22d3ee;
-      box-shadow: 0 0 8px #22d3ee;
-      animation: kdPulseDot 1.6s ease-in-out infinite;
-    }
-
-    .kd-bubble-text strong { color: #38bdf8; font-weight: 800; }
-
-    body.light-theme .kd-greeting-bubble {
-      background: rgba(255, 255, 255, 0.98);
-      border-color: #0284c7;
-      color: #0f172a;
-    }
-    body.light-theme .kd-greeting-bubble::after {
-      background: #ffffff;
-      border-color: #0284c7;
-    }
-    body.light-theme .kd-bubble-status { color: #0284c7; }
-
-    /* Floating Robot Button */
-    .kd-fab {
-      width: 82px;
-      height: 102px;
-      border: none;
-      background: transparent;
-      padding: 0;
-      cursor: grab;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      outline: none;
-    }
-
-    .kd-fab:active,
-    #kdAssistantRoot.is-dragging .kd-fab {
-      cursor: grabbing;
-    }
-
-    .kd-bot-stage {
-      position: relative;
-      width: 78px;
-      height: 92px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      animation: kdHoverFloat 3s ease-in-out infinite;
-      transition: transform 0.2s ease;
-    }
-
-    #kdAssistantRoot.is-dragging .kd-bot-stage {
-      animation: none;
-      transform: scale(1.07) rotate(-4deg);
-    }
-
-    #kdAssistantRoot:hover .kd-bot-stage {
-      transform: scale(1.06);
-    }
-
-    @keyframes kdHoverFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
-    }
-
-    .kd-shadow {
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 44px;
-      height: 9px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(34, 211, 238, 0.55) 0%, rgba(0, 0, 0, 0.4) 55%, transparent 100%);
-      filter: blur(2px);
-      animation: kdShadowPulse 3s ease-in-out infinite;
-      pointer-events: none;
-    }
-
-    @keyframes kdShadowPulse {
-      0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.85; }
-      50% { transform: translateX(-50%) scale(0.72); opacity: 0.42; }
-    }
-
-    /* Antenna */
-    .kd-antenna {
-      width: 4px;
-      height: 9px;
-      background: linear-gradient(180deg, #f8fafc, #cbd5e1);
-      border-radius: 3px;
-      margin-bottom: -2px;
-      position: relative;
-      z-index: 1;
-      animation: kdAntennaSway 3s ease-in-out infinite;
-      transform-origin: bottom center;
-    }
-    @keyframes kdAntennaSway {
-      0%, 100% { transform: rotate(-3deg); }
-      50% { transform: rotate(4deg); }
-    }
-
-    /* Head + Round Ears */
-    .kd-head-wrap {
-      position: relative;
-      width: 62px;
-      height: 44px;
-      z-index: 3;
-    }
-
-    .kd-ear-round {
-      position: absolute;
-      top: -5px;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #e2e8f0 70%, #94a3b8 100%);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25), 0 0 12px rgba(34, 211, 238, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 1;
-    }
-    .kd-ear-round.left { left: -4px; }
-    .kd-ear-round.right { right: -4px; }
-    .kd-ear-round::after {
-      content: '';
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #312e81 0%, #0f172a 100%);
-    }
-
-    .kd-head-white {
-      position: relative;
-      width: 62px;
-      height: 44px;
-      border-radius: 28px 28px 24px 24px;
-      background: radial-gradient(circle at 32% 20%, #ffffff 0%, #f1f5f9 55%, #cbd5e1 100%);
-      box-shadow:
-        0 6px 16px rgba(0, 0, 0, 0.38),
-        0 0 18px rgba(34, 211, 238, 0.38),
-        inset 0 -3px 6px rgba(100, 116, 139, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 2;
-    }
-
-    .kd-visor-dark {
-      width: 48px;
-      height: 29px;
-      margin-top: 2px;
-      border-radius: 17px 17px 14px 14px;
-      background: radial-gradient(circle at 50% 25%, #1e1b4b 0%, #090d24 72%, #020617 100%);
-      border: 1.5px solid rgba(56, 189, 248, 0.45);
-      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.9), 0 0 10px rgba(34, 211, 238, 0.25);
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .kd-visor-dark::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(120deg, transparent 28%, rgba(255, 255, 255, 0.16) 50%, transparent 72%);
-      transform: translateX(-120%);
-      animation: kdVisorSheen 4.5s ease-in-out infinite;
-      pointer-events: none;
-    }
-    @keyframes kdVisorSheen {
-      0%, 72% { transform: translateX(-120%); }
-      100% { transform: translateX(120%); }
-    }
-
-    .kd-eyes-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      margin-top: -1px;
-      transition: transform 0.08s linear;
-    }
-
-    /* Happy curved glowing cyan eyes */
-    .kd-happy-eye {
-      width: 12px;
-      height: 7px;
-      border-top: 3.5px solid #22d3ee;
-      border-radius: 50% 50% 0 0;
-      filter: drop-shadow(0 0 5px #00f2fe);
-      transform-origin: center bottom;
-      transition: all 0.16s ease;
-    }
-
-    /* Automatic blink & playful wink classes */
-    .kd-happy-eye.is-blink,
-    .kd-happy-eye.is-wink {
-      border-top-width: 2.5px;
-      height: 2px;
-      border-radius: 4px;
-      transform: translateY(2px) scaleX(0.95);
-      filter: drop-shadow(0 0 7px #7dd3fc);
-    }
-
-    .kd-smile {
-      width: 11px;
-      height: 5px;
-      margin-top: 2px;
-      border-bottom: 2px solid #22d3ee;
-      border-radius: 0 0 12px 12px;
-      filter: drop-shadow(0 0 4px #00f2fe);
-    }
-
-    /* Rounded floating body + chest core + waving arms */
-    .kd-body-wrap {
-      position: relative;
-      width: 46px;
-      height: 36px;
-      margin-top: -5px;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .kd-torso-white {
-      width: 38px;
-      height: 36px;
-      border-radius: 18px 18px 22px 22px;
-      background: radial-gradient(circle at 30% 25%, #ffffff 0%, #e2e8f0 65%, #94a3b8 100%);
-      box-shadow:
-        0 8px 18px rgba(0, 0, 0, 0.38),
-        inset -3px -4px 8px rgba(100, 116, 139, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      z-index: 2;
-    }
-
-    .kd-core-ring {
-      width: 19px;
-      height: 19px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 40% 35%, #312e81 0%, #090d24 100%);
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.85), 0 0 10px rgba(34, 211, 238, 0.35);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .kd-core-glow {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #e0f2fe 0%, #22d3ee 60%, #0284c7 100%);
-      box-shadow: 0 0 10px #22d3ee, 0 0 16px rgba(34, 211, 238, 0.7);
-      animation: kdPulseDot 1.8s ease-in-out infinite;
-    }
-
-    .kd-arm {
-      position: absolute;
-      top: 4px;
-      width: 11px;
-      height: 24px;
-      border-radius: 10px;
-      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.28);
-      transform-origin: top center;
-      z-index: 1;
-    }
-    .kd-arm::after {
-      content: '';
-      position: absolute;
-      bottom: 6px;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: #1e293b;
-      opacity: 0.7;
-    }
-
-    .kd-arm.left {
-      left: -6px;
-      transform: rotate(22deg);
-    }
-
-    .kd-arm.right {
-      right: -6px;
-      transform: rotate(-22deg);
-    }
-
-    /* Interactive waving animation (on hover or idle wave trigger) */
-    #kdAssistantRoot:hover .kd-arm.right,
-    .kd-arm.right.is-waving {
-      animation: kdArmWave 0.6s ease-in-out infinite alternate;
-      z-index: 4;
-    }
-
-    @keyframes kdArmWave {
-      0% { transform: rotate(-118deg) translateY(-2px); }
-      100% { transform: rotate(-152deg) translateY(-4px); }
-    }
-
-    .kd-fab-badge {
-      position: absolute;
-      bottom: 2px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
-      color: #ffffff;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      padding: 1px 9px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.55);
-      z-index: 5;
-    }
-
-    @keyframes kdPulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.25); opacity: 0.8; }
-    }
-
-    /* AI Chat / Hub Navigator Panel */
-    .kd-panel {
-      position: absolute;
-      right: 0;
-      bottom: 112px;
-      width: 356px;
-      max-width: calc(100vw - 24px);
-      max-height: min(560px, calc(100vh - 120px));
-      background: rgba(11, 17, 32, 0.96);
-      border: 1.5px solid rgba(56, 189, 248, 0.6);
-      border-radius: 22px;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), 0 0 28px rgba(34, 211, 238, 0.22);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
-      color: #ffffff;
-      user-select: text;
-      touch-action: auto;
-      z-index: 99992;
-    }
-
-    .kd-panel.open {
-      display: flex;
-      animation: kdSlideIn 0.2s ease-out;
-    }
-
-    .kd-panel.pos-left  { left: 0; right: auto; }
-    .kd-panel.pos-right { right: 0; left: auto; }
-    .kd-panel.pos-below { top: 110px; bottom: auto; }
-    .kd-panel.pos-above { bottom: 112px; top: auto; }
-
-    @keyframes kdSlideIn {
-      from { opacity: 0; transform: translateY(8px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    .kd-panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(15, 23, 42, 0.92));
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .kd-header-left { display: flex; align-items: center; gap: 10px; }
-
-    .kd-mini-avatar {
-      width: 32px; height: 32px; border-radius: 11px;
-      background: #0f172a; border: 1.5px solid #22d3ee;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 10.5px; font-weight: 800; color: #22d3ee;
-      box-shadow: 0 0 12px rgba(34, 211, 238, 0.4);
-    }
-
-    .kd-header-title { font-size: 13px; font-weight: 800; color: #ffffff; line-height: 1.15; }
-    .kd-header-sub { font-size: 10px; color: #7dd3fc; font-weight: 600; display: flex; align-items: center; gap: 5px; }
-
-    .kd-close-btn {
-      background: transparent; border: none; color: rgba(255, 255, 255, 0.7);
-      font-size: 22px; cursor: pointer; line-height: 1; padding: 2px;
-    }
-    .kd-close-btn:hover { color: #f87171; }
-
-    .kd-body {
-      padding: 12px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      flex: 1;
-    }
-
-    .kd-msg {
-      background: rgba(30, 41, 59, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 14px 14px 14px 4px;
-      padding: 9px 12px;
-      font-size: 11.5px;
-      line-height: 1.45;
-      color: #f1f5f9;
-    }
-    .kd-msg strong { color: #38bdf8; }
-
-    .kd-msg-user {
-      align-self: flex-end;
-      background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(37, 99, 235, 0.26));
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      border-radius: 14px 14px 4px 14px;
-      padding: 6px 12px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #e0f2fe;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .kd-calendar-cta {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 10px 12px; border-radius: 12px;
-      background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
-      border: 1px solid rgba(125, 211, 252, 0.65);
-      color: #ffffff !important; text-decoration: none !important;
-      font-size: 12px; font-weight: 800;
-      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.3);
-      transition: filter 0.15s, transform 0.15s;
-    }
-    .kd-calendar-cta:hover { filter: brightness(1.1); transform: translateY(-1px); }
-
-    .kd-section-label {
-      font-size: 9.5px; font-weight: 800; letter-spacing: 0.7px;
-      text-transform: uppercase; color: #94a3b8; margin-top: 2px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-
-    .kd-folder-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-
-    .kd-folder-btn {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      padding: 8px 9px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #f8fafc;
-      font-size: 10px; font-weight: 700;
-      cursor: pointer; text-align: left;
-      transition: all 0.15s ease;
-    }
-    .kd-folder-btn-left {
-      display: flex; align-items: center; gap: 6px; min-width: 0;
-    }
-    .kd-folder-btn:hover {
-      background: rgba(34, 211, 238, 0.18);
-      border-color: rgba(34, 211, 238, 0.65);
-      transform: translateY(-1px);
-    }
-    .kd-folder-btn i { font-size: 14px; color: #22d3ee; flex-shrink: 0; }
-    .kd-folder-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .kd-folder-count {
-      font-size: 9px; font-weight: 800; color: #7dd3fc;
-      background: rgba(14, 165, 233, 0.18);
-      padding: 1px 5px; border-radius: 999px; flex-shrink: 0;
-    }
-
-    .kd-links-list { display: flex; flex-direction: column; gap: 6px; }
-
-    .kd-link-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 9px 11px;
-      border-radius: 11px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      color: #f8fafc !important; text-decoration: none !important;
-      font-size: 11px; font-weight: 600;
-      transition: all 0.15s ease;
-    }
-    .kd-link-item:hover {
-      border-color: #22d3ee;
-      background: rgba(34, 211, 238, 0.14);
-      transform: translateX(2px);
-    }
-    .kd-link-item i { color: #38bdf8; font-size: 15px; flex-shrink: 0; }
-
-    .kd-back-btn {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #e2e8f0;
-      font-size: 10.5px; font-weight: 700;
-      padding: 5px 11px; border-radius: 999px;
-      cursor: pointer; align-self: flex-start;
-      display: inline-flex; align-items: center; gap: 4px;
-      transition: all 0.15s ease;
-    }
-    .kd-back-btn:hover { border-color: #22d3ee; color: #ffffff; background: rgba(34, 211, 238, 0.15); }
-
-    .kd-input-row {
-      display: flex; gap: 6px; padding: 10px 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(15, 23, 42, 0.95);
-    }
-
-    .kd-input {
-      flex: 1; background: rgba(0, 0, 0, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      border-radius: 999px; padding: 8px 13px;
-      color: #ffffff; font-size: 11.5px; outline: none;
-    }
-    .kd-input:focus { border-color: #22d3ee; }
-
-    .kd-send-btn {
-      width: 34px; height: 34px; border-radius: 50%; border: none;
-      background: linear-gradient(135deg, #0ea5e9, #3b82f6); color: #ffffff;
-      cursor: pointer; display: flex; align-items: center; justify-content: center;
-      font-size: 16px; flex-shrink: 0;
-    }
-
-    body.light-theme .kd-panel {
-      background: #ffffff; border-color: #0284c7; color: #0f172a;
-      box-shadow: 0 18px 45px rgba(15, 23, 42, 0.2);
-    }
-    body.light-theme .kd-panel-header { background: #f0f9ff; border-bottom-color: #cbd5e1; }
-    body.light-theme .kd-header-title { color: #0f172a; }
-    body.light-theme .kd-header-sub { color: #0284c7; }
-    body.light-theme .kd-close-btn { color: #475569; }
-    body.light-theme .kd-msg { background: #f1f5f9; border-color: #cbd5e1; color: #0f172a; }
-    body.light-theme .kd-msg-user { background: #e0f2fe; border-color: #7dd3fc; color: #0c4a6e; }
-    body.light-theme .kd-folder-btn,
-    body.light-theme .kd-link-item { background: #f8fafc; border-color: #cbd5e1; color: #0f172a !important; }
-    body.light-theme .kd-folder-btn:hover,
-    body.light-theme .kd-link-item:hover { background: #e0f2fe; border-color: #0284c7; }
-    body.light-theme .kd-back-btn { border-color: #cbd5e1; color: #334155; background: #f8fafc; }
-    body.light-theme .kd-input-row { background: #f8fafc; border-top-color: #cbd5e1; }
-    body.light-theme .kd-input { background: #ffffff; border-color: #cbd5e1; color: #0f172a; }
-  </style>
-
   <div id="kdAssistantRoot" aria-label="KD Hub Assistant">
-    <!-- Hi-Tech Hover Greeting Note -->
+    <!-- Hi-Tech HUD Hover Greeting Note -->
     <div class="kd-greeting-bubble" id="kdGreetingBubble" role="tooltip">
-      <div class="kd-bubble-status"><span class="kd-status-dot"></span> KD · ONLINE</div>
+      <span class="kd-hud-corner tl" aria-hidden="true"></span>
+      <span class="kd-hud-corner tr" aria-hidden="true"></span>
+      <span class="kd-hud-corner bl" aria-hidden="true"></span>
+      <span class="kd-hud-corner br" aria-hidden="true"></span>
+      <div class="kd-bubble-header">
+        <span class="kd-bubble-status"><span class="kd-status-dot"></span> KD · AI NAV</span>
+        <span class="kd-bubble-tag">READY</span>
+      </div>
       <div class="kd-bubble-text">
-        Hi, I'm <strong>KD</strong>! Need help navigating the <strong>HUB</strong>? Just click me!
+        Hi, I'm <strong>KD</strong>! Need fast access to any folder or link in the <strong>HUB</strong>? Just click me.
+      </div>
+      <div class="kd-bubble-meta">
+        <span>9 FOLDERS</span>
+        <span>CLICK TO LAUNCH ▸</span>
       </div>
     </div>
 
-    <div class="kd-panel" id="kdPanel" role="dialog" aria-label="KD Assistant">
-      <div class="kd-panel-header">
-        <div class="kd-header-left">
-          <div class="kd-mini-avatar">KD</div>
-          <div>
-            <div class="kd-header-title">KD — Hub Assistant</div>
-            <div class="kd-header-sub"><span class="kd-status-dot"></span> Online · Click a folder or search</div>
-          </div>
-        </div>
-        <button type="button" class="kd-close-btn" id="kdCloseBtn" aria-label="Close KD Assistant">&times;</button>
+    <!-- Christmas 3D Robot with Santa Hat, Ear Cups & Twinkling String Lights -->
+    <button type="button" class="kd-fab" id="kdFabBtn" aria-label="Open KD Robot Assistant">
+      <div class="kd-bot-svg-wrap" aria-hidden="true">
+        <svg viewBox="0 0 180 205" width="108" height="126" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="kdBodyGrad" cx="35%" cy="28%" r="70%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="58%" stop-color="#f8f5ec"/>
+              <stop offset="100%" stop-color="#e5dcc8"/>
+            </radialGradient>
+            <linearGradient id="kdMetalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="45%" stop-color="#cbd5e1"/>
+              <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+            <radialGradient id="kdVisorGrad" cx="50%" cy="38%" r="65%">
+              <stop offset="0%" stop-color="#5a88b5"/>
+              <stop offset="55%" stop-color="#355e8a"/>
+              <stop offset="100%" stop-color="#1e3a5f"/>
+            </radialGradient>
+            <radialGradient id="kdHatRed" cx="38%" cy="28%" r="68%">
+              <stop offset="0%" stop-color="#ff4d4d"/>
+              <stop offset="55%" stop-color="#dc2626"/>
+              <stop offset="100%" stop-color="#991b1b"/>
+            </radialGradient>
+            <radialGradient id="kdFluffGrad" cx="35%" cy="25%" r="75%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="68%" stop-color="#f3efe6"/>
+              <stop offset="100%" stop-color="#d6cbb8"/>
+            </radialGradient>
+            <radialGradient id="kdBulbGrad" cx="40%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="48%" stop-color="#fef08a"/>
+              <stop offset="100%" stop-color="#facc15"/>
+            </radialGradient>
+            <filter id="kdFaceGlow" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="2.2" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+            <filter id="kdLightGlow" x="-80%" y="-80%" width="260%" height="260%">
+              <feGaussianBlur stdDeviation="4.5" result="blur"/>
+              <feMerge>
+                <feMergeNode in="blur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+
+          <ellipse cx="90" cy="194" rx="34" ry="6" fill="rgba(0,0,0,0.38)"/>
+
+          <g>
+            <rect x="61" y="160" width="24" height="26" rx="12" fill="url(#kdBodyGrad)" stroke="#d6cbb8" stroke-width="1"/>
+            <ellipse cx="73" cy="182" rx="13" ry="8" fill="url(#kdBodyGrad)" stroke="#d6cbb8" stroke-width="1"/>
+            <rect x="95" y="160" width="24" height="26" rx="12" fill="url(#kdBodyGrad)" stroke="#d6cbb8" stroke-width="1"/>
+            <ellipse cx="107" cy="182" rx="13" ry="8" fill="url(#kdBodyGrad)" stroke="#d6cbb8" stroke-width="1"/>
+          </g>
+
+          <g>
+            <path d="M56 124 C45 129 44 146 47 156 C49 162 56 161 58 155 C61 146 61 132 58 124 Z" fill="url(#kdBodyGrad)" stroke="#d6cbb8" stroke-width="1"/>
+            <ellipse cx="52" cy="158" rx="6" ry="5" fill="url(#kdBodyGrad)"/>
+            <path d="M47 148 Q53 151 59 148" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+          </g>
+
+          <g id="kdArmWaveGroup">
+            <path d="M124 124 C135 129 136 146 133 156 C131 162 124 161 122 155 C119 146 119 132 122 124 Z" fill="url(#kdBodyGrad)" stroke="#d6cbb8" stroke-width="1"/>
+            <ellipse cx="128" cy="158" rx="6" ry="5" fill="url(#kdBodyGrad)"/>
+            <path d="M121 148 Q127 151 133 148" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round"/>
+          </g>
+
+          <rect x="57" y="114" width="66" height="58" rx="28" fill="url(#kdBodyGrad)" stroke="#e2d9c5" stroke-width="1.2"/>
+          <ellipse cx="90" cy="144" rx="27" ry="18" fill="#fef08a" opacity="0.22"/>
+
+          <g>
+            <path d="M49 128 Q90 144 128 120" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M56 146 Q92 162 129 134" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M62 164 Q95 178 125 162" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/>
+
+            <circle class="kd-bulb-glow" cx="50" cy="128" r="6.5" fill="url(#kdBulbGrad)" filter="url(#kdLightGlow)"/>
+            <circle class="kd-bulb-glow b2" cx="76" cy="130" r="7" fill="url(#kdBulbGrad)" filter="url(#kdLightGlow)"/>
+            <circle class="kd-bulb-glow b3" cx="103" cy="125" r="7" fill="url(#kdBulbGrad)" filter="url(#kdLightGlow)"/>
+            <circle class="kd-bulb-glow b4" cx="126" cy="120" r="6.5" fill="url(#kdBulbGrad)" filter="url(#kdLightGlow)"/>
+            <circle class="kd-bulb-glow b5" cx="63" cy="147" r="7" fill="url(#kdBulbGrad)" filter="url(#kdLightGlow)"/>
+            <circle class="kd-bulb-glow b2" cx="89" cy="142" r="7.5" fill="url(#kdBulbGrad)" filter="url(#kdLightGlow)"/>
+            <circle class="kd-bulb-glow b3" cx="117" cy="139" r="7" fill="url(#kdBulbGrad)" filter="url(#kdLightGlow)"/>
+            <circle class="kd-bulb-glow b4" cx="74" cy="168" r="7" fill="url(#kdBulbGrad)" filter="url(#kdLightGlow)"/>
+            <circle class="kd-bulb-glow b5" cx="101" cy="169" r="7" fill="url(#kdBulbGrad)" filter="url(#kdLightGlow)"/>
+            <circle class="kd-bulb-glow" cx="123" cy="168" r="6.5" fill="url(#kdBulbGrad)" filter="url(#kdLightGlow)"/>
+          </g>
+
+          <g>
+            <rect x="33" y="70" width="16" height="36" rx="8" fill="url(#kdMetalGrad)" stroke="#94a3b8" stroke-width="1"/>
+            <rect x="44" y="74" width="6" height="28" rx="3" fill="#e5d5a7" opacity="0.7"/>
+            <rect x="131" y="70" width="16" height="36" rx="8" fill="url(#kdMetalGrad)" stroke="#94a3b8" stroke-width="1"/>
+            <rect x="130" y="74" width="6" height="28" rx="3" fill="#e5d5a7" opacity="0.7"/>
+          </g>
+
+          <rect x="43" y="52" width="94" height="68" rx="32" fill="url(#kdBodyGrad)" stroke="#e2d9c5" stroke-width="1.2"/>
+
+          <rect x="58" y="68" width="64" height="38" rx="14" fill="url(#kdMetalGrad)" stroke="#e2e8f0" stroke-width="1"/>
+          <rect x="62" y="72" width="56" height="30" rx="11" fill="url(#kdVisorGrad)"/>
+          <path d="M67 77 Q90 74 113 77" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2" stroke-linecap="round"/>
+
+          <g id="kdFaceGroup" filter="url(#kdFaceGlow)">
+            <rect x="75" y="81" width="7" height="10" rx="3.5" fill="#ffffff"/>
+            <rect x="98" y="81" width="7" height="10" rx="3.5" fill="#ffffff"/>
+            <path d="M84 93 Q90 98 96 93" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>
+          </g>
+
+          <g>
+            <path d="M55 56 C62 20 112 4 139 22 C154 32 149 52 150 58 C134 45 102 44 55 56 Z" fill="url(#kdHatRed)"/>
+            <path d="M74 37 C86 22 108 17 124 22" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="4" stroke-linecap="round"/>
+            <path d="M40 58 C48 40 96 36 130 56 C142 63 149 77 142 86 C135 94 126 88 124 80 C121 67 98 58 68 62 C52 64 44 68 40 58 Z" fill="url(#kdFluffGrad)" stroke="#e2d9c5" stroke-width="1"/>
+            <circle cx="151" cy="56" r="11" fill="url(#kdFluffGrad)" stroke="#e2d9c5" stroke-width="1"/>
+          </g>
+        </svg>
       </div>
-
-      <div class="kd-body" id="kdBody"></div>
-
-      <form class="kd-input-row" id="kdForm">
-        <input type="text" class="kd-input" id="kdSearchInput" placeholder="Ask KD for a folder or link..." autocomplete="off">
-        <button type="submit" class="kd-send-btn" aria-label="Search"><i class="bx bx-send"></i></button>
-      </form>
-    </div>
-
-    <!-- Cute White & Cyan 3D Interactive Floating Robot -->
-    <button type="button" class="kd-fab" id="kdFabBtn" title="Click to open · Drag to move KD" aria-label="Open KD Robot Assistant">
-      <span class="kd-shadow" aria-hidden="true"></span>
-      <span class="kd-bot-stage" id="kdBotStage" aria-hidden="true">
-        <span class="kd-antenna"></span>
-        <span class="kd-head-wrap">
-          <span class="kd-ear-round left"></span>
-          <span class="kd-ear-round right"></span>
-          <span class="kd-head-white">
-            <span class="kd-visor-dark">
-              <span class="kd-eyes-row" id="kdEyesRow">
-                <span class="kd-happy-eye" id="kdEyeL"></span>
-                <span class="kd-happy-eye" id="kdEyeR"></span>
-              </span>
-              <span class="kd-smile"></span>
-            </span>
-          </span>
-        </span>
-        <span class="kd-body-wrap">
-          <span class="kd-arm left"></span>
-          <span class="kd-torso-white">
-            <span class="kd-core-ring">
-              <span class="kd-core-glow"></span>
-            </span>
-          </span>
-          <span class="kd-arm right" id="kdArmRight"></span>
-        </span>
-      </span>
       <span class="kd-fab-badge">KD</span>
     </button>
+  </div>
+
+  <!-- Right-side Pop-up Menu -->
+  <div class="kd-panel" id="kdPanel" role="dialog" aria-label="KD Assistant">
+    <div class="kd-panel-header">
+      <div class="kd-header-left">
+        <div class="kd-mini-avatar">KD</div>
+        <div>
+          <div class="kd-header-title">KD — Hub Assistant</div>
+          <div class="kd-header-sub"><span class="kd-status-dot"></span> Online · Click a folder or search</div>
+        </div>
+      </div>
+      <button type="button" class="kd-close-btn" id="kdCloseBtn" aria-label="Close KD Assistant">&times;</button>
+    </div>
+
+    <div class="kd-body" id="kdBody"></div>
+
+    <form class="kd-input-row" id="kdForm">
+      <input type="text" class="kd-input" id="kdSearchInput" placeholder="Ask KD for a folder or link..." autocomplete="off">
+      <button type="submit" class="kd-send-btn" aria-label="Search"><i class="bx bx-send"></i></button>
+    </form>
   </div>
 
   <script>
     (function () {
       var KD_BOOKING_CALENDAR_URL = './booking-calendar.html';
-      var KD_POS_KEY = 'sbhub_kd_pos_v2';
 
-      /* Self-contained directory — works 100% independently without relying on the sidebar DOM */
       var KD_FOLDERS = [
         {
           id: 'sub-internal',
@@ -1732,18 +1139,50 @@
         }
       ];
 
+      var KD_FACES = {
+        normal:
+          '<rect x="75" y="81" width="7" height="10" rx="3.5" fill="#ffffff"/>' +
+          '<rect x="98" y="81" width="7" height="10" rx="3.5" fill="#ffffff"/>' +
+          '<path d="M84 93 Q90 98 96 93" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>',
+        blink:
+          '<rect x="74" y="85" width="9" height="2.6" rx="1.3" fill="#ffffff"/>' +
+          '<rect x="97" y="85" width="9" height="2.6" rx="1.3" fill="#ffffff"/>' +
+          '<path d="M84 93 Q90 98 96 93" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>',
+        wink:
+          '<rect x="75" y="81" width="7" height="10" rx="3.5" fill="#ffffff"/>' +
+          '<path d="M97 86 Q101.5 81 106 86" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>' +
+          '<path d="M83 92 Q90 99 97 92" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>' +
+          '<path d="M89 95.5 C89 99 94 99 94 94.5" fill="#fb7185"/>',
+        happy:
+          '<path d="M74 87 Q78.5 80 83 87" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>' +
+          '<path d="M97 87 Q101.5 80 106 87" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round"/>' +
+          '<path d="M83 92 Q90 99 97 92" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"/>',
+        squint:
+          '<path d="M74 82 L82 86 L74 90" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="M106 82 L98 86 L106 90" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
+          '<path d="M84 95 Q90 92 96 95" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>',
+        silly:
+          '<circle cx="78.5" cy="84" r="4.8" fill="#ffffff"/>' +
+          '<circle cx="80" cy="85" r="2" fill="#1e3a5f"/>' +
+          '<circle cx="101.5" cy="86.5" r="3.8" fill="#ffffff"/>' +
+          '<circle cx="100.5" cy="85.5" r="1.7" fill="#1e3a5f"/>' +
+          '<path d="M84 93 Q90 96 96 93" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>' +
+          '<path d="M88 94.5 C88 100 94 100 94 94.5 Z" fill="#fb7185"/>',
+        surprised:
+          '<circle cx="78.5" cy="85" r="4.5" fill="#ffffff"/>' +
+          '<circle cx="101.5" cy="85" r="4.5" fill="#ffffff"/>' +
+          '<ellipse cx="90" cy="95" rx="3.8" ry="4" fill="#ffffff"/>'
+      };
+
       var root = document.getElementById('kdAssistantRoot');
       var panel = document.getElementById('kdPanel');
       var body = document.getElementById('kdBody');
       var fab = document.getElementById('kdFabBtn');
-      var eyesRow = document.getElementById('kdEyesRow');
-      var eyeL = document.getElementById('kdEyeL');
-      var eyeR = document.getElementById('kdEyeR');
-      var armRight = document.getElementById('kdArmRight');
+      var faceGroup = document.getElementById('kdFaceGroup');
+      var armWave = document.getElementById('kdArmWaveGroup');
       var closeBtn = document.getElementById('kdCloseBtn');
       var form = document.getElementById('kdForm');
       var input = document.getElementById('kdSearchInput');
-      var bubble = document.getElementById('kdGreetingBubble');
 
       if (!root || !panel || !body || !fab) return;
 
@@ -1751,185 +1190,93 @@
         return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
 
-      /* Playful idle interactions: natural blink, occasional wink, occasional wave */
-      function triggerBlink() {
-        if (!eyeL || !eyeR) return;
-        eyeL.classList.add('is-blink');
-        eyeR.classList.add('is-blink');
-        setTimeout(function () {
-          eyeL.classList.remove('is-blink');
-          eyeR.classList.remove('is-blink');
-        }, 160);
+      var faceResetTimer = null;
+      function setFace(name, holdMs) {
+        if (!faceGroup || !KD_FACES[name]) return;
+        faceGroup.innerHTML = KD_FACES[name];
+        if (faceResetTimer) clearTimeout(faceResetTimer);
+        if (holdMs) {
+          faceResetTimer = setTimeout(function () {
+            faceGroup.innerHTML = KD_FACES.normal;
+          }, holdMs);
+        }
       }
 
-      function triggerWink() {
-        if (!eyeR) return;
-        eyeR.classList.add('is-wink');
+      function triggerWave(durationMs) {
+        if (!armWave) return;
+        armWave.classList.add('is-waving');
         setTimeout(function () {
-          eyeR.classList.remove('is-wink');
-        }, 380);
+          armWave.classList.remove('is-waving');
+        }, durationMs || 1800);
       }
 
-      function triggerWave() {
-        if (!armRight) return;
-        armRight.classList.add('is-waving');
-        setTimeout(function () {
-          armRight.classList.remove('is-waving');
-        }, 1800);
+      function centerKDInSidebar() {
+        if (window.innerWidth <= 768) return;
+        var sidebar = document.getElementById('mainSidebar');
+        var sidebarWidth = (sidebar && sidebar.offsetWidth > 0) ? sidebar.offsetWidth : 225;
+        root.style.left = Math.round((sidebarWidth - root.offsetWidth) / 2) + 'px';
+        root.style.top = '46%';
+        panel.style.left = (sidebarWidth + 16) + 'px';
+        panel.style.maxWidth = 'calc(100vw - ' + (sidebarWidth + 32) + 'px)';
       }
+
+      centerKDInSidebar();
+      window.addEventListener('resize', centerKDInSidebar);
 
       setInterval(function () {
         var r = Math.random();
-        if (r < 0.55) triggerBlink();
-        else if (r < 0.85) triggerWink();
-        else triggerWave();
-      }, 3600);
-
-      fab.addEventListener('mouseenter', function () {
-        triggerWink();
-      });
-
-      function clampPos(x, y) {
-        var pad = 12;
-        var maxX = Math.max(pad, window.innerWidth - root.offsetWidth - pad);
-        var maxY = Math.max(pad, window.innerHeight - root.offsetHeight - pad);
-        return {
-          x: Math.min(Math.max(pad, x), maxX),
-          y: Math.min(Math.max(pad, y), maxY)
-        };
-      }
-
-      function updatePanelAnchor() {
-        var rect = root.getBoundingClientRect();
-        var openRight = rect.left < window.innerWidth / 2;
-        var openBelow = rect.top < Math.min(360, window.innerHeight * 0.45);
-        panel.classList.toggle('pos-left', openRight);
-        panel.classList.toggle('pos-right', !openRight);
-        panel.classList.toggle('pos-below', openBelow);
-        panel.classList.toggle('pos-above', !openBelow);
-
-        if (bubble) {
-          var bubbleHalfW = 110;
-          var centerX = rect.left + rect.width / 2;
-          var alignLeft = centerX < bubbleHalfW + 12;
-          var alignRight = window.innerWidth - centerX < bubbleHalfW + 12;
-          var showBelow = rect.top < 125;
-          bubble.classList.toggle('bubble-align-left', alignLeft);
-          bubble.classList.toggle('bubble-align-right', !alignLeft && alignRight);
-          bubble.classList.toggle('bubble-below', showBelow);
+        if (r < 0.30) {
+          setFace('blink', 180);
+        } else if (r < 0.50) {
+          setFace('wink', 950);
+        } else if (r < 0.65) {
+          setFace('silly', 1100);
+        } else if (r < 0.80) {
+          setFace('squint', 850);
+        } else if (r < 0.90) {
+          setFace('surprised', 750);
+        } else {
+          setFace('happy', 1400);
+          triggerWave(1800);
         }
-      }
+      }, 3000);
 
-      function applyPos(x, y, save) {
-        var c = clampPos(x, y);
-        root.style.left = c.x + 'px';
-        root.style.top = c.y + 'px';
-        updatePanelAnchor();
-        if (save) {
-          try { localStorage.setItem(KD_POS_KEY, JSON.stringify(c)); } catch (e) {}
-        }
-      }
-
-      function getDefaultSidebarMiddlePos() {
-        if (window.innerWidth <= 768) {
-          return { x: window.innerWidth - 96, y: window.innerHeight - 120 };
-        }
-        var sidebar = document.getElementById('mainSidebar');
-        var sidebarWidth = (sidebar && sidebar.offsetWidth > 0) ? sidebar.offsetWidth : 225;
-        return {
-          x: Math.round((sidebarWidth - 82) / 2),
-          y: Math.round(window.innerHeight * 0.38)
-        };
-      }
-
-      (function initPosition() {
-        try {
-          var saved = JSON.parse(localStorage.getItem(KD_POS_KEY) || 'null');
-          if (saved && typeof saved.x === 'number' && typeof saved.y === 'number') {
-            applyPos(saved.x, saved.y, false);
-            return;
-          }
-        } catch (e) {}
-        var def = getDefaultSidebarMiddlePos();
-        applyPos(def.x, def.y, false);
-      })();
-
-      window.addEventListener('resize', function () {
-        var rect = root.getBoundingClientRect();
-        applyPos(rect.left, rect.top, false);
-      });
-
-      var dragging = false;
-      var moved = false;
-      var startX = 0, startY = 0, origX = 0, origY = 0;
-
-      fab.addEventListener('pointerdown', function (e) {
-        if (e.button !== undefined && e.button !== 0) return;
-        dragging = true;
-        moved = false;
-        var rect = root.getBoundingClientRect();
-        startX = e.clientX;
-        startY = e.clientY;
-        origX = rect.left;
-        origY = rect.top;
-        if (fab.setPointerCapture) {
-          try { fab.setPointerCapture(e.pointerId); } catch (err) {}
-        }
+      root.addEventListener('mouseenter', function () {
+        setFace(Math.random() < 0.5 ? 'wink' : 'happy', 1100);
+        triggerWave(1400);
       });
 
       window.addEventListener('pointermove', function (e) {
-        if (!dragging && eyesRow) {
-          var r = fab.getBoundingClientRect();
-          var cx = r.left + r.width / 2;
-          var cy = r.top + r.height / 2;
-          var dx = e.clientX - cx;
-          var dy = e.clientY - cy;
-          var dist = Math.hypot(dx, dy);
-          if (dist < 420) {
-            var ang = Math.atan2(dy, dx);
-            var move = Math.min(3.2, dist / 65);
-            eyesRow.style.transform = 'translate(' + (Math.cos(ang) * move) + 'px,' + (Math.sin(ang) * move) + 'px)';
-          } else {
-            eyesRow.style.transform = '';
-          }
-        }
-
-        if (!dragging) return;
-        var deltaX = e.clientX - startX;
-        var deltaY = e.clientY - startY;
-        if (Math.hypot(deltaX, deltaY) > 5) {
-          moved = true;
-          root.classList.add('is-dragging');
-        }
-        if (moved) {
-          applyPos(origX + deltaX, origY + deltaY, false);
-        }
-      });
-
-      window.addEventListener('pointerup', function () {
-        if (!dragging) return;
-        dragging = false;
-        root.classList.remove('is-dragging');
-        if (moved) {
-          var rect = root.getBoundingClientRect();
-          applyPos(rect.left, rect.top, true);
+        if (!faceGroup) return;
+        var r = fab.getBoundingClientRect();
+        var cx = r.left + r.width / 2;
+        var cy = r.top + r.height / 2;
+        var dx = e.clientX - cx;
+        var dy = e.clientY - cy;
+        var dist = Math.hypot(dx, dy);
+        if (dist < 420) {
+          var ang = Math.atan2(dy, dx);
+          var move = Math.min(3, dist / 90);
+          faceGroup.style.transform = 'translate(' + (Math.cos(ang) * move) + 'px,' + (Math.sin(ang) * move) + 'px)';
+        } else {
+          faceGroup.style.transform = '';
         }
       });
 
       function setPanelOpen(open) {
-        updatePanelAnchor();
+        centerKDInSidebar();
         panel.classList.toggle('open', open);
         root.classList.toggle('is-open', open);
         if (open) {
           renderHome();
-          triggerWave();
+          setFace('happy', 1300);
+          triggerWave(1500);
           setTimeout(function () { input.focus(); }, 60);
         }
       }
 
       fab.addEventListener('click', function (e) {
         e.stopPropagation();
-        if (moved) { moved = false; return; }
         setPanelOpen(!panel.classList.contains('open'));
       });
 
@@ -2048,7 +1395,7 @@
       });
 
       document.addEventListener('click', function (e) {
-        if (!e.target.closest('#kdAssistantRoot')) {
+        if (!e.target.closest('#kdAssistantRoot') && !e.target.closest('#kdPanel')) {
           setPanelOpen(false);
         }
       });
